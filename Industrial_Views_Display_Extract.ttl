@@ -1,0 +1,284 @@
+@prefix arch: <https://example.org/ai-native/architecture#> .
+@prefix ctx: <https://example.org/ai-native/context#> .
+@prefix eval: <https://example.org/ai-native/evaluation#> .
+@prefix dec: <https://example.org/ai-native/decision#> .
+@prefix auth: <https://example.org/ai-native/authorization#> .
+@prefix exec: <https://example.org/ai-native/execution#> .
+@prefix assure: <https://example.org/ai-native/assurance#> .
+@prefix learn: <https://example.org/ai-native/learning#> .
+@prefix agent: <https://example.org/ai-native/agent#> .
+@prefix cdt: <https://example.org/ai-native/cdt#> .
+@prefix svc: <https://example.org/ai-native/service#> .
+@prefix plan: <https://example.org/ai-native/plan#> .
+@prefix policy: <https://example.org/ai-native/policy#> .
+@prefix trace: <https://example.org/ai-native/trace#> .
+@prefix infer: <https://example.org/ai-native/inference#> .
+@prefix intent: <https://example.org/ai-native/intent#> .
+@prefix view: <https://example.org/ai-native/appendix-view#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://example.org/ai-native/Industrial_Views_Display_Extract> a owl:Ontology .
+
+arch:ADEAssessment a owl:Class .
+arch:AssuranceResult a owl:Class .
+arch:Authorization a owl:Class .
+arch:AuthorizingAuthority a owl:Class .
+arch:CandidatePlan a owl:Class .
+arch:CandidatePlanAssessment a owl:Class .
+arch:ContextObject a owl:Class .
+arch:DecisionResult a owl:Class .
+arch:DecisionTrace a owl:Class .
+arch:EvaluationBasis a owl:Class .
+arch:EvaluationContext a owl:Class .
+arch:EvaluationResult a owl:Class .
+arch:ExecutionAction a owl:Class .
+arch:ExecutionContract a owl:Class .
+arch:ExecutionRecord a owl:Class .
+arch:Intent a owl:Class .
+arch:LearningEligibilityAssessment a owl:Class .
+arch:LearningPurpose a owl:Class .
+arch:LearningUpdate a owl:Class .
+arch:OutcomeEvidence a owl:Class .
+arch:Policy a owl:Class .
+arch:Prediction a owl:Class .
+arch:PredictionValidation a owl:Class .
+arch:RuntimeEvidence a owl:Class .
+arch:Service a owl:Class .
+arch:adeOutcome a owl:DatatypeProperty .
+arch:assesses a owl:ObjectProperty .
+arch:assessesDecision a owl:ObjectProperty .
+arch:assessesPrediction a owl:ObjectProperty .
+arch:assuranceStatus a owl:DatatypeProperty .
+arch:authorizationStatus a owl:DatatypeProperty .
+arch:authorizedBy a owl:ObjectProperty .
+arch:authorizesAction a owl:ObjectProperty .
+arch:authorizesDecision a owl:ObjectProperty .
+arch:basedOnADEAssessment a owl:ObjectProperty .
+arch:basedOnAssurance a owl:ObjectProperty .
+arch:basedOnEvaluation a owl:ObjectProperty .
+arch:derivedFrom a owl:ObjectProperty .
+arch:eligibilityStatus a owl:DatatypeProperty .
+arch:evaluatesCandidate a owl:ObjectProperty .
+arch:evaluatesTarget a owl:ObjectProperty .
+arch:evaluationStatus a owl:DatatypeProperty .
+arch:evidenceFor a owl:ObjectProperty .
+arch:executionStatus a owl:DatatypeProperty .
+arch:governedBy a owl:ObjectProperty .
+arch:hasEvaluationBasis a owl:ObjectProperty .
+arch:hasEvidence a owl:ObjectProperty .
+arch:hasIntent a owl:ObjectProperty .
+arch:hasLearningPurpose a owl:ObjectProperty .
+arch:observedLatencyMs a owl:DatatypeProperty .
+arch:observedPacketLossPercent a owl:DatatypeProperty .
+arch:predictedLatencyMs a owl:DatatypeProperty .
+arch:predictionErrorMs a owl:DatatypeProperty .
+arch:predictionValidationStatus a owl:DatatypeProperty .
+arch:realizesDecision a owl:ObjectProperty .
+arch:representsSituation a owl:ObjectProperty .
+arch:requiresAction a owl:ObjectProperty .
+arch:resultOf a owl:ObjectProperty .
+arch:selectedCandidate a owl:ObjectProperty .
+arch:supportedBy a owl:ObjectProperty .
+arch:tracePurpose a owl:DatatypeProperty .
+arch:tracesArtifact a owl:ObjectProperty .
+arch:usesEvidence a owl:ObjectProperty .
+view:lifecycle a owl:AnnotationProperty .
+
+ctx:ControlServiceContext_001
+    a owl:NamedIndividual, arch:ContextObject ;
+    view:lifecycle "S1 / E1 / A2" ;
+    arch:representsSituation svc:IndustrialControlService_001 ;
+    arch:hasIntent intent:LowLatencyContinuityIntent_001 ;
+    arch:governedBy policy:ControlServicePolicy_001 ;
+    arch:hasEvidence ctx:LatencyObservation_001, ctx:PacketLossObservation_001, ctx:TransportMaintenance_001, ctx:EdgeSaturationEvent_001, ctx:RANCongestionEvent_001 ;
+    arch:derivedFrom ctx:LatencyObservation_001, ctx:PacketLossObservation_001, ctx:TransportMaintenance_001, ctx:EdgeSaturationEvent_001, ctx:RANCongestionEvent_001 .
+
+svc:IndustrialControlService_001
+    a owl:NamedIndividual, arch:Service ;
+    view:lifecycle "Operational resource; no independent S/E/A number" .
+
+intent:LowLatencyContinuityIntent_001
+    a owl:NamedIndividual, arch:Intent ;
+    view:lifecycle "Supporting artifact; no independent S/E/A number" .
+
+policy:ControlServicePolicy_001
+    a owl:NamedIndividual, arch:Policy ;
+    view:lifecycle "Supporting artifact; no independent S/E/A number" .
+
+eval:EvaluationContext_001
+    a owl:NamedIndividual, arch:EvaluationContext ;
+    view:lifecycle "S3 / E3 / A4" ;
+    arch:evaluatesTarget svc:IndustrialControlService_001 .
+
+eval:EvaluationResult_001
+    a owl:NamedIndividual, arch:EvaluationResult ;
+    view:lifecycle "S3 / E4 / A5" ;
+    arch:resultOf eval:EvaluationContext_001 ;
+    arch:hasEvaluationBasis eval:IndustrialControlEvaluationBasis_001 ;
+    arch:evaluationStatus "Violated" .
+
+eval:IndustrialControlEvaluationBasis_001
+    a owl:NamedIndividual, arch:EvaluationBasis ;
+    view:lifecycle "Supporting artifact; no independent S/E/A number" ;
+    arch:usesEvidence ctx:LatencyObservation_001, ctx:PacketLossObservation_001 .
+
+eval:CandidatePlanAssessment_004
+    a owl:NamedIndividual, arch:CandidatePlanAssessment ;
+    view:lifecycle "S4 / E6 / A7" ;
+    arch:evaluatesCandidate plan:CoordinatedRecovery_001 .
+
+plan:CoordinatedRecovery_001
+    a owl:NamedIndividual, arch:CandidatePlan ;
+    view:lifecycle "S4 / E5 / A6" .
+
+dec:DecisionResult_001
+    a owl:NamedIndividual, arch:DecisionResult ;
+    view:lifecycle "S5 / E7 / A8" ;
+    arch:basedOnEvaluation eval:CandidatePlanAssessment_004 ;
+    arch:selectedCandidate plan:CoordinatedRecovery_001 .
+
+dec:ADEAssessment_001
+    a owl:NamedIndividual, arch:ADEAssessment ;
+    view:lifecycle "S5 / E8 / A9" ;
+    arch:assessesDecision dec:DecisionResult_001 ;
+    arch:adeOutcome "Eligible" .
+
+exec:ExecutionContract_001
+    a owl:NamedIndividual, arch:ExecutionContract ;
+    view:lifecycle "S6 / E10 / A11" ;
+    arch:authorizedBy auth:RANAuthorization_001, auth:TransportAuthorization_001, auth:EdgeAuthorization_001 ;
+    arch:requiresAction exec:RANSteeringAction_001, exec:TransportRerouteAction_001, exec:EdgeMigrationAction_001 ;
+    arch:realizesDecision dec:DecisionResult_001 .
+
+exec:ExecutionRecord_001
+    a owl:NamedIndividual, arch:ExecutionRecord ;
+    view:lifecycle "S6 side of E12 / A14" ;
+    arch:evidenceFor exec:ExecutionContract_001 ;
+    arch:executionStatus "completed" .
+
+assure:OutcomeEvidence_001
+    a owl:NamedIndividual, arch:OutcomeEvidence ;
+    view:lifecycle "S7 side of E12 / A15" ;
+    arch:evidenceFor exec:ExecutionContract_001 ;
+    arch:observedLatencyMs "16.8"^^xsd:decimal ;
+    arch:observedPacketLossPercent "0.07"^^xsd:decimal .
+
+assure:ContinuityObservation_001
+    a owl:NamedIndividual, arch:OutcomeEvidence ;
+    view:lifecycle "S7 side of E12 / A15" .
+
+assure:AssuranceResult_001
+    a owl:NamedIndividual, arch:AssuranceResult ;
+    view:lifecycle "S7 / E13 / A16" ;
+    arch:assesses assure:OutcomeEvidence_001, assure:ContinuityObservation_001 ;
+    arch:assuranceStatus "Achieved" .
+
+assure:PredictionValidation_001
+    a owl:NamedIndividual, arch:PredictionValidation ;
+    view:lifecycle "Supporting artifact; no independent S/E/A number" ;
+    arch:assessesPrediction cdt:FederatedPrediction_001 ;
+    arch:usesEvidence assure:OutcomeEvidence_001 ;
+    arch:predictionErrorMs "0.8"^^xsd:decimal ;
+    arch:predictionValidationStatus "WithinTolerance" .
+
+cdt:FederatedPrediction_001
+    a owl:NamedIndividual, arch:Prediction ;
+    view:lifecycle "Supporting artifact; no independent S/E/A number" ;
+    arch:predictedLatencyMs "16"^^xsd:decimal .
+
+learn:LearningEligibility_001
+    a owl:NamedIndividual, arch:LearningEligibilityAssessment ;
+    view:lifecycle "S8 / E14 / A17" ;
+    arch:usesEvidence assure:OutcomeEvidence_001, assure:PredictionValidation_001 ;
+    arch:basedOnAssurance assure:AssuranceResult_001 ;
+    arch:hasLearningPurpose learn:LearningPurpose_001 ;
+    arch:eligibilityStatus "Admitted" .
+
+learn:LearningUpdate_001
+    a owl:NamedIndividual, arch:LearningUpdate ;
+    view:lifecycle "S8 / E15 / A18 lineage (G3 candidate)" ;
+    arch:supportedBy learn:LearningEligibility_001 ;
+    rdfs:comment "G3 candidate addition to the recovery-model evaluation set." .
+
+learn:LearningPurpose_001
+    a owl:NamedIndividual, arch:LearningPurpose ;
+    view:lifecycle "Supporting artifact; no independent S/E/A number" .
+
+trace:DecisionTrace_001
+    a owl:NamedIndividual, arch:DecisionTrace ;
+    view:lifecycle "Cross-cutting; no independent S/E/A number" ;
+    arch:tracePurpose "Assured Outcome Profile" ;
+    arch:tracesArtifact ctx:ControlServiceContext_001, eval:EvaluationContext_001, eval:EvaluationResult_001, cdt:FederatedPrediction_001, plan:CoordinatedRecovery_001, eval:CandidatePlanAssessment_004, dec:DecisionResult_001, dec:ADEAssessment_001, auth:RANAuthorization_001, auth:TransportAuthorization_001, auth:EdgeAuthorization_001, exec:ExecutionContract_001, exec:ExecutionRecord_001, assure:OutcomeEvidence_001, assure:ContinuityObservation_001, assure:AssuranceResult_001 .
+
+ctx:LatencyObservation_001
+    a owl:NamedIndividual, arch:RuntimeEvidence ;
+    view:lifecycle "S1 / E1 / A1" .
+
+ctx:PacketLossObservation_001
+    a owl:NamedIndividual, arch:RuntimeEvidence ;
+    view:lifecycle "S1 / E1 / A1" .
+
+ctx:TransportMaintenance_001
+    a owl:NamedIndividual, arch:RuntimeEvidence ;
+    view:lifecycle "S1 / E1 / A1" .
+
+ctx:EdgeSaturationEvent_001
+    a owl:NamedIndividual, arch:RuntimeEvidence ;
+    view:lifecycle "S1 / E1 / A1" .
+
+ctx:RANCongestionEvent_001
+    a owl:NamedIndividual, arch:RuntimeEvidence ;
+    view:lifecycle "S1 / E1 / A1" .
+
+auth:RANAuthorization_001
+    a owl:NamedIndividual, arch:Authorization ;
+    view:lifecycle "S5 / E9 / A10" ;
+    arch:authorizesAction exec:RANSteeringAction_001 ;
+    arch:authorizedBy auth:RANAuthorizingAuthority_001 ;
+    arch:authorizesDecision dec:DecisionResult_001 ;
+    arch:basedOnADEAssessment dec:ADEAssessment_001 ;
+    arch:authorizationStatus "granted" .
+
+exec:RANSteeringAction_001
+    a owl:NamedIndividual, arch:ExecutionAction ;
+    view:lifecycle "Supporting artifact; no independent S/E/A number" .
+
+auth:RANAuthorizingAuthority_001
+    a owl:NamedIndividual, arch:AuthorizingAuthority ;
+    view:lifecycle "Supporting artifact; no independent S/E/A number" .
+
+auth:TransportAuthorization_001
+    a owl:NamedIndividual, arch:Authorization ;
+    view:lifecycle "S5 / E9 / A10" ;
+    arch:authorizesAction exec:TransportRerouteAction_001 ;
+    arch:authorizedBy auth:TransportAuthorizingAuthority_001 ;
+    arch:authorizesDecision dec:DecisionResult_001 ;
+    arch:basedOnADEAssessment dec:ADEAssessment_001 ;
+    arch:authorizationStatus "granted" .
+
+exec:TransportRerouteAction_001
+    a owl:NamedIndividual, arch:ExecutionAction ;
+    view:lifecycle "Supporting artifact; no independent S/E/A number" .
+
+auth:TransportAuthorizingAuthority_001
+    a owl:NamedIndividual, arch:AuthorizingAuthority ;
+    view:lifecycle "Supporting artifact; no independent S/E/A number" .
+
+auth:EdgeAuthorization_001
+    a owl:NamedIndividual, arch:Authorization ;
+    view:lifecycle "S5 / E9 / A10" ;
+    arch:authorizesAction exec:EdgeMigrationAction_001 ;
+    arch:authorizedBy auth:EdgeAuthorizingAuthority_001 ;
+    arch:authorizesDecision dec:DecisionResult_001 ;
+    arch:basedOnADEAssessment dec:ADEAssessment_001 ;
+    arch:authorizationStatus "granted" .
+
+exec:EdgeMigrationAction_001
+    a owl:NamedIndividual, arch:ExecutionAction ;
+    view:lifecycle "Supporting artifact; no independent S/E/A number" .
+
+auth:EdgeAuthorizingAuthority_001
+    a owl:NamedIndividual, arch:AuthorizingAuthority ;
+    view:lifecycle "Supporting artifact; no independent S/E/A number" .

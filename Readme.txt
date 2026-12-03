@@ -1,0 +1,16 @@
+Appendix A §A.24 · Replacement material
+
+Enterprise-5G-055_View6.ttl is a standalone demonstrator using the Appendix A §A.3.2 namespace bases. Open it in Protégé (File > Open). Under Individuals by class, locate arch:DecisionTrace and select trace:E5G-success or trace:E5G-failure. Expand arch:tracesArtifact. Select a record to read the view:lifecycle annotation. To inspect negotiation, select agent:sna-4-v2 and follow view:acceptedCorrespondence. Namespace view: is local to the visual example. Local predicates, session/profile IRIs and branch suffixes added for this appendix are illustrative. Supporting references do not receive new canonical S/E/A identifiers. An annotation is a cross-reference to the book, not an ontology equivalence claim.
+
+Naming correction for chapter text, tables and listings (do not replace globally).
+Chapter 8 successful branch: exec-43 → exec-43-success; outcome-44 → outcome-44-success; assure-08 → assure-08-success.
+Chapters 6 §5.2 and 9 partial-failure branch: exec-43 → exec-43-failure; outcome-44 → outcome-44-failure; assure-08 → assure-08-failure.
+In generic Chapter 6 inventories that refer to both outcomes, list both identifiers. Keep the shared pre-execution references. Do not assert owl:sameAs between branch records or between chapter-scoped records without an explicit identity decision.
+Chapter 8 §8.3 in the available draft uses SCB-E5G-2026-014 v1. This ABox follows the requested SCB-E5G-01 for the binding. Align the chapter if this is the approved identifier. It uses the revised 18.9 ms value rather than the 18.4 ms retained in a duplicate draft paragraph. The Chapter 3 controller transaction has its own ID and scope. The failure branch asserts no successful latency observation. The accepted one-way correspondence uses the chapter's actual-one-way-measurement repair option; mapping scores are illustrative.
+
+Image files are high-resolution PNG graph excerpts rendered from the corresponding RDF, not captures of the Protégé interface. The PDF collects them in view order. If using these illustrations, describe them as “ontology view” or “graph view” in captions. For native UI screenshots, load the matching graph in Protégé and select the named individuals:
+Views 1–4: Industrial_Views_Display_Extract.ttl, a display extract of the revised manuscript assertions, not the complete industrial ontology. Select ctx:ControlServiceContext_001, exec:ExecutionContract_001, learn:LearningUpdate_001, and trace:DecisionTrace_001 respectively.
+View 5 (Figure A.10): PON_Protection_View.ttl derives from PON_AppendixA_Aligned_Example_FINAL.ttl. Original BBF and TM Forum IRIs are retained. The displayed cut uses the controlled Evaluation/Assurance vocabulary and the revised trace profile. Select bbf:HSIIntent, rt:HSICableProtectionExpectation, and trace:PONProtectionDecisionTrace_001; the full graph exposes the remaining design-time and runtime assertions.
+View 6: Enterprise-5G-055_View6.ttl. Use the two branch traces described above.
+
+The three Turtle files were independently parsed and the branch separation and annotations checked. These checks establish RDF syntax and the stated example relationships, not SHACL conformance or a reasoner's consistency result.

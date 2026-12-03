@@ -1,0 +1,340 @@
+@prefix arch: <https://example.org/ai-native/architecture#> .
+@prefix ctx: <https://example.org/ai-native/context#> .
+@prefix eval: <https://example.org/ai-native/evaluation#> .
+@prefix dec: <https://example.org/ai-native/decision#> .
+@prefix auth: <https://example.org/ai-native/authorization#> .
+@prefix exec: <https://example.org/ai-native/execution#> .
+@prefix assure: <https://example.org/ai-native/assurance#> .
+@prefix learn: <https://example.org/ai-native/learning#> .
+@prefix agent: <https://example.org/ai-native/agent#> .
+@prefix cdt: <https://example.org/ai-native/cdt#> .
+@prefix svc: <https://example.org/ai-native/service#> .
+@prefix plan: <https://example.org/ai-native/plan#> .
+@prefix policy: <https://example.org/ai-native/policy#> .
+@prefix trace: <https://example.org/ai-native/trace#> .
+@prefix infer: <https://example.org/ai-native/inference#> .
+@prefix intent: <https://example.org/ai-native/intent#> .
+@prefix view: <https://example.org/ai-native/appendix-view#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://example.org/ai-native/Enterprise-5G-055_View6> a owl:Ontology .
+
+agent:DelegationTrace a owl:Class .
+agent:ScopedCollaborationBinding a owl:Class .
+agent:SemanticCapabilityAdvertisement a owl:Class .
+agent:SemanticNegotiationArtifact a owl:Class .
+arch:ADEAssessment a owl:Class .
+arch:AssuranceResult a owl:Class .
+arch:Authorization a owl:Class .
+arch:CandidatePlan a owl:Class .
+arch:CandidatePlanAssessment a owl:Class .
+arch:ContextObject a owl:Class .
+arch:DecisionResult a owl:Class .
+arch:DecisionTrace a owl:Class .
+arch:EvaluationResult a owl:Class .
+arch:ExecutionContract a owl:Class .
+arch:ExecutionRecord a owl:Class .
+arch:LearningEligibilityAssessment a owl:Class .
+arch:LearningPurpose a owl:Class .
+arch:MeasurementProfile a owl:Class .
+arch:OperationalRealization a owl:Class .
+arch:OutcomeEvidence a owl:Class .
+arch:Policy a owl:Class .
+arch:PredictionValidation a owl:Class .
+arch:Service a owl:Class .
+arch:TransportPath a owl:Class .
+arch:TypedSemanticCorrespondence a owl:Class .
+cdt:DistributedCDTProfile a owl:Class .
+cdt:SimulationSession a owl:Class .
+agent:usesAdvertisement a owl:ObjectProperty .
+agent:usesAgreement a owl:ObjectProperty .
+arch:assesses a owl:ObjectProperty .
+arch:assessesDecision a owl:ObjectProperty .
+arch:assuranceStatus a owl:DatatypeProperty .
+arch:authorizedBy a owl:ObjectProperty .
+arch:authorizesDecision a owl:ObjectProperty .
+arch:basedOnADEAssessment a owl:ObjectProperty .
+arch:basedOnAssurance a owl:ObjectProperty .
+arch:basedOnEvaluation a owl:ObjectProperty .
+arch:evidenceFor a owl:ObjectProperty .
+arch:executionStatus a owl:DatatypeProperty .
+arch:governedBy a owl:ObjectProperty .
+arch:hasLearningPurpose a owl:ObjectProperty .
+arch:predictionValidationStatus a owl:DatatypeProperty .
+arch:representsSituation a owl:ObjectProperty .
+arch:selectedCandidate a owl:ObjectProperty .
+arch:tracesArtifact a owl:ObjectProperty .
+arch:usesEvidence a owl:ObjectProperty .
+arch:usesMeasurementProfile a owl:ObjectProperty .
+view:acceptedCorrespondence a owl:ObjectProperty .
+view:alternativePath a owl:ObjectProperty .
+view:applicability a owl:DatatypeProperty .
+view:assessedDecomposition a owl:ObjectProperty .
+view:currentPath a owl:ObjectProperty .
+view:forService a owl:ObjectProperty .
+view:lifecycle a owl:AnnotationProperty .
+view:observedMaximumOneWayLatencyMs a owl:DatatypeProperty .
+view:predictedMaximumOneWayLatencyMs a owl:DatatypeProperty .
+view:recordsCompensation a owl:ObjectProperty .
+view:relationType a owl:DatatypeProperty .
+view:score a owl:DatatypeProperty .
+view:sourceExpression a owl:DatatypeProperty .
+view:supersedes a owl:ObjectProperty .
+view:targetExpression a owl:DatatypeProperty .
+view:toPath a owl:ObjectProperty .
+view:transformation a owl:DatatypeProperty .
+view:underContract a owl:ObjectProperty .
+view:underSession a owl:ObjectProperty .
+view:usesAssessment a owl:ObjectProperty .
+view:usesProfile a owl:ObjectProperty .
+view:weight a owl:DatatypeProperty .
+
+svc:Enterprise-5G-055
+    a owl:NamedIndividual, arch:Service ;
+    view:lifecycle "Operational resource; no independent S/E/A number" .
+
+ctx:CO-042-1
+    a owl:NamedIndividual, arch:ContextObject ;
+    view:lifecycle "S1 / E1 / A2" ;
+    arch:representsSituation svc:Enterprise-5G-055 ;
+    arch:usesMeasurementProfile ctx:LP-1 ;
+    view:currentPath svc:TP-14 ;
+    view:alternativePath svc:TP-109 .
+
+ctx:LP-1
+    a owl:NamedIndividual, arch:MeasurementProfile ;
+    view:lifecycle "Supporting artifact; no independent S/E/A number" .
+
+svc:TP-14
+    a owl:NamedIndividual, arch:TransportPath ;
+    view:lifecycle "Operational resource; no independent S/E/A number" .
+
+svc:TP-109
+    a owl:NamedIndividual, arch:TransportPath ;
+    view:lifecycle "Operational resource; no independent S/E/A number" .
+
+policy:TAOP-12
+    a owl:NamedIndividual, arch:Policy ;
+    view:lifecycle "Supporting artifact; no independent S/E/A number" .
+
+auth:AUTH-042-1
+    a owl:NamedIndividual, arch:Authorization ;
+    view:lifecycle "S5 / E9 / A10" ;
+    arch:governedBy policy:TAOP-12 .
+
+exec:EC-042-1
+    a owl:NamedIndividual, arch:ExecutionContract ;
+    view:lifecycle "S6 / E10 / A11" ;
+    arch:authorizedBy auth:AUTH-042-1 .
+
+exec:TR-87291
+    a owl:NamedIndividual, arch:OperationalRealization ;
+    view:lifecycle "S6 / E11 / A13" ;
+    view:underContract exec:EC-042-1 ;
+    view:toPath svc:TP-109 .
+
+ctx:ctx-17
+    a owl:NamedIndividual, arch:ContextObject ;
+    view:lifecycle "S1 / E1 / A2" ;
+    arch:representsSituation svc:Enterprise-5G-055 .
+
+eval:eval-22
+    a owl:NamedIndividual, arch:EvaluationResult ;
+    view:lifecycle "S3 / E4 / A5" ;
+    arch:usesEvidence ctx:ctx-17 ;
+    view:assessedDecomposition plan:Candidate-A, plan:Candidate-B .
+
+plan:Candidate-A
+    a owl:NamedIndividual, arch:CandidatePlan ;
+    view:lifecycle "S4 / E5 / A6" ;
+    rdfs:label "Candidate A" .
+
+plan:Candidate-B
+    a owl:NamedIndividual, arch:CandidatePlan ;
+    view:lifecycle "S4 / E5 / A6" ;
+    rdfs:label "Candidate B" .
+
+dec:dec-09
+    a owl:NamedIndividual, arch:DecisionResult ;
+    view:lifecycle "S5 / E7 / A8" ;
+    arch:basedOnEvaluation eval:eval-22 ;
+    arch:selectedCandidate plan:Candidate-A .
+
+dec:ade-10
+    a owl:NamedIndividual, arch:ADEAssessment ;
+    view:lifecycle "S5 / E8 / A9" ;
+    arch:assessesDecision dec:dec-09 .
+
+auth:auth-12
+    a owl:NamedIndividual, arch:Authorization ;
+    view:lifecycle "S5 / E9 / A10" ;
+    arch:authorizesDecision dec:dec-09 ;
+    arch:basedOnADEAssessment dec:ade-10 .
+
+exec:contract-31
+    a owl:NamedIndividual, arch:ExecutionContract ;
+    view:lifecycle "S6 / E10 / A11" ;
+    arch:authorizedBy auth:auth-12 .
+
+trace:DelegationTrace-E5G
+    a owl:NamedIndividual, agent:DelegationTrace ;
+    view:lifecycle "Supporting artifact; no independent S/E/A number" ;
+    rdfs:label "Enterprise-5G-055 delegation trace" ;
+    arch:tracesArtifact ctx:ctx-17, plan:Candidate-A, plan:Candidate-B, eval:eval-22, dec:dec-09, dec:ade-10, auth:auth-12, exec:contract-31 .
+
+cdt:TransportProfile-E5G
+    a owl:NamedIndividual, cdt:DistributedCDTProfile ;
+    view:lifecycle "Supporting artifact; no independent S/E/A number" .
+
+cdt:EdgeProfile-E5G
+    a owl:NamedIndividual, cdt:DistributedCDTProfile ;
+    view:lifecycle "Supporting artifact; no independent S/E/A number" .
+
+cdt:Session-E5G
+    a owl:NamedIndividual, cdt:SimulationSession ;
+    view:lifecycle "Supporting artifact; no independent S/E/A number" ;
+    view:usesProfile cdt:TransportProfile-E5G, cdt:EdgeProfile-E5G ;
+    view:forService svc:Enterprise-5G-055 .
+
+agent:SCA-TRANSPORT-17-v3
+    a owl:NamedIndividual, agent:SemanticCapabilityAdvertisement ;
+    view:lifecycle "Supporting artifact; no independent S/E/A number" ;
+    rdfs:label "SCA-TRANSPORT-17 v3" .
+
+agent:SCA-EDGE-09-v4
+    a owl:NamedIndividual, agent:SemanticCapabilityAdvertisement ;
+    view:lifecycle "Supporting artifact; no independent S/E/A number" ;
+    rdfs:label "SCA-EDGE-09 v4" .
+
+agent:sna-4-v2
+    a owl:NamedIndividual, agent:SemanticNegotiationArtifact ;
+    view:lifecycle "Supporting artifact; no independent S/E/A number" ;
+    view:acceptedCorrespondence agent:Mapping-DelayUnits, agent:Mapping-CapacityUnits, agent:Mapping-OneWay ;
+    rdfs:comment "The earlier RTT-to-one-way proposal scored 0.55 below its 0.90 floor. The repaired example uses a qualified one-way observation. The illustrative weighted aggregate is 0.968." .
+
+agent:SCB-E5G-01
+    a owl:NamedIndividual, agent:ScopedCollaborationBinding ;
+    view:lifecycle "Supporting artifact; no independent S/E/A number" ;
+    agent:usesAgreement agent:sna-4-v2 ;
+    agent:usesAdvertisement agent:SCA-TRANSPORT-17-v3, agent:SCA-EDGE-09-v4 .
+
+eval:CPA-E5G-01
+    a owl:NamedIndividual, arch:CandidatePlanAssessment ;
+    view:lifecycle "S4 / E6 / A7" ;
+    view:underSession cdt:Session-E5G .
+
+eval:CPA-E5G-02
+    a owl:NamedIndividual, arch:CandidatePlanAssessment ;
+    view:lifecycle "S4 / E6 / A7" ;
+    view:supersedes eval:CPA-E5G-01 ;
+    view:predictedMaximumOneWayLatencyMs "16"^^xsd:decimal .
+
+assure:PV-E5G-01
+    a owl:NamedIndividual, arch:PredictionValidation ;
+    view:lifecycle "Supporting artifact; no independent S/E/A number" ;
+    view:usesAssessment eval:CPA-E5G-02 ;
+    arch:predictionValidationStatus "WithinTolerance" ;
+    arch:usesEvidence assure:outcome-44-success .
+
+learn:LP-E5G-01
+    a owl:NamedIndividual, arch:LearningPurpose ;
+    view:lifecycle "Supporting artifact; no independent S/E/A number" ;
+    rdfs:comment "Improve the transport-to-service latency prediction model within the declared service profile and operating scope." .
+
+learn:LEA-E5G-01
+    a owl:NamedIndividual, arch:LearningEligibilityAssessment ;
+    view:lifecycle "S8 / E14 / A17" ;
+    arch:hasLearningPurpose learn:LP-E5G-01 ;
+    arch:basedOnAssurance assure:assure-08-success ;
+    arch:usesEvidence assure:PV-E5G-01, assure:outcome-44-success .
+
+agent:Mapping-DelayUnits
+    a owl:NamedIndividual, arch:TypedSemanticCorrespondence ;
+    view:lifecycle "Supporting artifact; no independent S/E/A number" ;
+    view:sourceExpression "one-way delay (microseconds)" ;
+    view:targetExpression "one-way delay (milliseconds)" ;
+    view:relationType "Equivalence" ;
+    view:transformation "divide by 1000" ;
+    view:applicability "Same endpoints, direction, interval and statistic." ;
+    view:score "0.99"^^xsd:decimal ;
+    view:weight "0.20"^^xsd:decimal .
+
+agent:Mapping-CapacityUnits
+    a owl:NamedIndividual, arch:TypedSemanticCorrespondence ;
+    view:lifecycle "Supporting artifact; no independent S/E/A number" ;
+    view:sourceExpression "capacity (bit/s)" ;
+    view:targetExpression "capacity (Mbit/s)" ;
+    view:relationType "Equivalence" ;
+    view:transformation "divide by 1000000" ;
+    view:applicability "Same capacity quantity, resource and interval; decimal SI units." ;
+    view:score "0.97"^^xsd:decimal ;
+    view:weight "0.20"^^xsd:decimal .
+
+agent:Mapping-OneWay
+    a owl:NamedIndividual, arch:TypedSemanticCorrespondence ;
+    view:lifecycle "Supporting artifact; no independent S/E/A number" ;
+    view:sourceExpression "qualified forward one-way delay" ;
+    view:targetExpression "required one-way delay" ;
+    view:relationType "Equivalence" ;
+    view:transformation "identity after definition and unit alignment" ;
+    view:applicability "Matching packet population, endpoints, direction, statistic and interval; actual one-way evidence." ;
+    view:score "0.96"^^xsd:decimal ;
+    view:weight "0.60"^^xsd:decimal .
+
+trace:E5G-success
+    a owl:NamedIndividual, arch:DecisionTrace ;
+    view:lifecycle "Cross-cutting; no independent S/E/A number" ;
+    view:forService svc:Enterprise-5G-055 ;
+    arch:tracesArtifact ctx:ctx-17, agent:sna-4-v2, eval:eval-22, dec:dec-09, dec:ade-10, auth:auth-12, exec:contract-31, exec:exec-43-success, assure:outcome-44-success, assure:assure-08-success, agent:SCB-E5G-01, eval:CPA-E5G-01, eval:CPA-E5G-02, assure:PV-E5G-01, learn:LEA-E5G-01, learn:LP-E5G-01 .
+
+exec:exec-43-success
+    a owl:NamedIndividual, arch:ExecutionRecord ;
+    view:lifecycle "S6 side of E12 / A14" ;
+    view:underContract exec:contract-31 ;
+    arch:executionStatus "completed" .
+
+assure:outcome-44-success
+    a owl:NamedIndividual, arch:OutcomeEvidence ;
+    view:lifecycle "S7 side of E12 / A15" ;
+    arch:evidenceFor exec:contract-31 ;
+    view:observedMaximumOneWayLatencyMs "18.9"^^xsd:decimal .
+
+assure:assure-08-success
+    a owl:NamedIndividual, arch:AssuranceResult ;
+    view:lifecycle "S7 / E13 / A16" ;
+    arch:assesses assure:outcome-44-success ;
+    arch:assuranceStatus "Achieved" .
+
+trace:E5G-failure
+    a owl:NamedIndividual, arch:DecisionTrace ;
+    view:lifecycle "Cross-cutting; no independent S/E/A number" ;
+    view:forService svc:Enterprise-5G-055 ;
+    arch:tracesArtifact ctx:ctx-17, agent:sna-4-v2, eval:eval-22, dec:dec-09, dec:ade-10, auth:auth-12, exec:contract-31, exec:exec-43-failure, assure:outcome-44-failure, assure:assure-08-failure, exec:EdgeReservationCompensation-E5G .
+
+exec:exec-43-failure
+    a owl:NamedIndividual, arch:ExecutionRecord ;
+    view:lifecycle "S6 side of E12 / A14" ;
+    view:underContract exec:contract-31 ;
+    arch:executionStatus "failed" ;
+    view:recordsCompensation exec:EdgeReservationCompensation-E5G .
+
+assure:outcome-44-failure
+    a owl:NamedIndividual, arch:OutcomeEvidence ;
+    view:lifecycle "S7 side of E12 / A15" ;
+    arch:evidenceFor exec:contract-31 ;
+    rdfs:comment "Transport reservation unavailable; Edge reservation compensated; coordinated service change did not commit." .
+
+assure:assure-08-failure
+    a owl:NamedIndividual, arch:AssuranceResult ;
+    view:lifecycle "S7 / E13 / A16" ;
+    arch:assesses assure:outcome-44-failure ;
+    arch:assuranceStatus "NotAchieved" .
+
+exec:EdgeReservationCompensation-E5G
+    a owl:NamedIndividual, arch:ExecutionRecord ;
+    view:lifecycle "S6 side of E12 / A14" ;
+    view:underContract exec:contract-31 ;
+    arch:executionStatus "completed" ;
+    rdfs:comment "The earlier Edge reservation was released after the Transport reservation failed." .

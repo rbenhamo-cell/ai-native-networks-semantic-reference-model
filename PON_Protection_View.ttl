@@ -1,0 +1,625 @@
+@prefix pon:     <http://broadband-forum.org/ont/pon-resource#> .
+@prefix bbf:     <http://broadband-forum.org/Intent#> .
+@prefix rt:      <http://broadband-forum.org/Intent/Runtime#> .
+
+# Book / Appendix A semantic-boundary vocabulary
+@prefix arch:    <https://example.org/ai-native/architecture#> .
+@prefix ctx:     <https://example.org/ai-native/context#> .
+@prefix eval:    <https://example.org/ai-native/evaluation#> .
+@prefix dec:     <https://example.org/ai-native/decision#> .
+@prefix auth:    <https://example.org/ai-native/authorization#> .
+@prefix exec:    <https://example.org/ai-native/execution#> .
+@prefix assure:  <https://example.org/ai-native/assurance#> .
+@prefix plan:    <https://example.org/ai-native/plan#> .
+@prefix infer:   <https://example.org/ai-native/inference#> .
+@prefix trace:   <https://example.org/ai-native/trace#> .
+
+# TM Forum TIO / ICM vocabularies used by the original PON example
+@prefix icm:     <http://tio.models.tmforum.org/tio/v3.6.0/IntentCommonModel/> .
+@prefix imo:     <http://tio.models.tmforum.org/tio/v3.6.0/IntentManagementOntology/> .
+@prefix met:     <http://tio.models.tmforum.org/tio/v3.6.0/MetricsAndObservations/> .
+@prefix log:     <http://tio.models.tmforum.org/tio/v3.6.0/LogicalOperators/> .
+@prefix set:     <http://tio.models.tmforum.org/tio/v3.6.0/SetOperators/> .
+@prefix quan:    <http://tio.models.tmforum.org/tio/v3.6.0/QuantityOntology/> .
+
+@prefix t:       <http://www.w3.org/2006/time#> .
+@prefix prov:    <http://www.w3.org/ns/prov#> .
+@prefix owl:     <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:     <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+
+<https://example.org/ai-native/appendix-a/pon-protection>
+    a owl:Ontology ;
+    rdfs:label "PON protection and autonomous reroute example aligned with Appendix A" ;
+    rdfs:comment """
+    Illustrative second example for Appendix A. BBF/TMF ICM terms retain their
+    original role for design-time intent specification. The book vocabulary is
+    used only for the semantic boundary artifacts of runtime cognition:
+    Runtime Evidence/Context, Inference, Evaluation, Candidate Assessment,
+    Decision Result, Authorization, Execution Contract, Outcome Evidence,
+    Assurance Result, and DecisionTrace.
+    """ .
+
+#################################################################
+# SECTION 1 — DESIGN-TIME DOMAIN AND TIO/ICM INTENT MODEL
+# The authoritative Intent structure remains TIO/ICM:
+# Intent -> Expectations -> Targets / Conditions.
+# No alternative intent-requirement class is introduced.
+#################################################################
+
+# --- Contexts ---
+bbf:NorthRegionContext
+    a icm:Context ;
+    rdfs:label "North region" .
+
+bbf:SubscriberContext
+    a icm:Context ;
+    bbf:subscriberId "BBF_SUB_12345"^^xsd:string .
+
+# --- Main Intent ---
+bbf:HSIIntent
+    a icm:Intent ;
+    rdfs:label "HSI service intent with PON protection" ;
+    rdfs:comment "Provision HSI service on a UNI with BBF subscriber association and dynamic path protection." ;
+    log:allOf (
+        bbf:HSIServiceProvisioningExpectation
+        bbf:HSISTagProvisioningExpectation
+        bbf:HSICTAGProvisioningExpectation
+        bbf:HSIPerformanceExpectation
+        bbf:HSIMonitoringExpectation
+        rt:HSICableProtectionExpectation
+    ) ;
+    icm:context bbf:NorthRegionContext,
+                bbf:SubscriberContext .
+
+# --- Service Provisioning Expectation ---
+bbf:HSIServiceProvisioningExpectation
+    a icm:DeliveryExpectation ;
+    icm:target bbf:SelectedUNIInterface ;
+    icm:deliveryType pon:UNIPort ;
+    icm:deliveryDescription pon:HSIService,
+                            bbf:HSIServiceSpecification ;
+    icm:chooseFrom bbf:AvailableUNIInterfaces .
+
+# --- Targets ---
+bbf:SelectedUNIInterface
+    a icm:Target .
+
+bbf:AvailableUNIInterfaces
+    a icm:Target ;
+    set:intersection (
+        [ set:resourcesOfType ( pon:UNIPort ) ]
+        [ set:resourcesWithPropertyObject ( pon:inUse false ) ]
+        [ set:resourcesWithPropertyObject ( pon:operationalState pon:Up ) ]
+        [ set:resourcesWithPropertyObject ( pon:provisioningState pon:Ready ) ]
+    ) .
+
+bbf:SelectedSVLANAllocation
+    a icm:Target .
+
+bbf:AvailableSVLANAllocations
+    a icm:Target ;
+    set:intersection (
+        [ set:resourcesOfType ( pon:SVLANAllocation ) ]
+        [ set:resourcesWithPropertyObject ( pon:serviceType pon:HSIService ) ]
+    ) .
+
+bbf:SelectedCTAGAllocation
+    a icm:Target .
+
+bbf:AvailableCTAGAllocations
+    a icm:Target ;
+    set:intersection (
+        [ set:resourcesOfType ( pon:CTAGAllocation ) ]
+        [ set:resourcesWithPropertyObject ( pon:inUse false ) ]
+        [ set:resourcesWithPropertyObject ( pon:fromSVLAN bbf:SelectedSVLANAllocation ) ]
+    ) .
+
+# --- Tag Provisioning Expectations ---
+bbf:HSISTagProvisioningExpectation
+    a icm:DeliveryExpectation ;
+    icm:target bbf:SelectedSVLANAllocation ;
+    icm:deliveryType pon:SVLANAllocation ;
+    icm:deliveryDescription pon:HSIService ;
+    icm:chooseFrom bbf:AvailableSVLANAllocations .
+
+bbf:HSICTAGProvisioningExpectation
+    a icm:DeliveryExpectation ;
+    icm:target bbf:SelectedCTAGAllocation ;
+    icm:deliveryType pon:CTAGAllocation ;
+    icm:deliveryDescription pon:HSIService ;
+    icm:chooseFrom bbf:AvailableCTAGAllocations .
+
+# --- Performance Expectation ---
+bbf:HSIPerformanceExpectation
+    a icm:PropertyExpectation ;
+    icm:target bbf:HSIServiceTarget ;
+    log:allOf (
+        bbf:HSI_DownstreamBandwidthCondition
+        bbf:HSI_UpstreamBandwidthCondition
+        bbf:HSI_LatencyCondition
+        bbf:HSI_JitterCondition
+        bbf:HSI_PacketLossCondition
+    ) .
+
+bbf:HSIServiceTarget
+    a icm:Target ;
+    rdfs:member bbf:HSIServiceInstance .
+
+# --- Performance Conditions ---
+bbf:HSI_DownstreamBandwidthCondition
+    a icm:Condition ;
+    quan:atLeast (
+        bbf:DownstreamBandwidthMetric
+        [ rdf:value "100"^^xsd:decimal ; quan:unit "Mbps"^^xsd:string ]
+    ) .
+
+bbf:HSI_UpstreamBandwidthCondition
+    a icm:Condition ;
+    quan:atLeast (
+        bbf:UpstreamBandwidthMetric
+        [ rdf:value "20"^^xsd:decimal ; quan:unit "Mbps"^^xsd:string ]
+    ) .
+
+bbf:HSI_LatencyCondition
+    a icm:Condition ;
+    quan:smaller (
+        bbf:LatencyMetric
+        [ rdf:value "25"^^xsd:decimal ; quan:unit "ms"^^xsd:string ]
+    ) .
+
+bbf:HSI_JitterCondition
+    a icm:Condition ;
+    quan:smaller (
+        bbf:JitterMetric
+        [ rdf:value "3"^^xsd:decimal ; quan:unit "ms"^^xsd:string ]
+    ) .
+
+bbf:HSI_PacketLossCondition
+    a icm:Condition ;
+    quan:smaller (
+        bbf:PacketLossMetric
+        [ rdf:value "0.1"^^xsd:decimal ; quan:unit "percent"^^xsd:string ]
+    ) .
+
+# --- Monitoring & Reporting Expectation ---
+bbf:Periodic15m
+    a imo:Event ;
+    t:hasDuration "PT15M"^^xsd:duration .
+
+bbf:HSIMonitoringTarget
+    a icm:Target ;
+    rdfs:member bbf:HSIIntent,
+                bbf:HSIServiceProvisioningExpectation,
+                bbf:HSISTagProvisioningExpectation,
+                bbf:HSICTAGProvisioningExpectation,
+                bbf:HSIPerformanceExpectation,
+                bbf:HSIMonitoringExpectation,
+                bbf:HSI_DownstreamBandwidthCondition,
+                bbf:HSI_UpstreamBandwidthCondition,
+                bbf:HSI_LatencyCondition,
+                bbf:HSI_JitterCondition,
+                bbf:HSI_PacketLossCondition,
+                bbf:SelectedUNIInterface,
+                bbf:SelectedSVLANAllocation,
+                bbf:SelectedCTAGAllocation,
+                bbf:HSIServiceTarget,
+                rt:HSICableProtectionExpectation,
+                rt:PhysicalLinkIntegrityCondition,
+                rt:ActiveTransportPathTarget .
+
+bbf:HSIMonitoringExpectation
+    a icm:ReportingExpectation ;
+    icm:target bbf:HSIMonitoringTarget ;
+    icm:reportDestination bbf:HSIServiceManager ;
+    icm:reportTriggers [
+        a rdfs:Container ;
+        rdfs:member imo:IntentAccepted ;
+        rdfs:member imo:IntentRemoved ;
+        rdfs:member imo:IntentRejected ;
+        rdfs:member imo:Degrades ;
+        rdfs:member rt:CableCutFaultEvent ;
+        rdfs:member bbf:Periodic15m
+    ] .
+
+# --- Metrics & service resources ---
+bbf:DownstreamBandwidthMetric
+    a met:metric ;
+    imo:associatedValueType quan:Quantity .
+
+bbf:UpstreamBandwidthMetric
+    a met:metric ;
+    imo:associatedValueType quan:Quantity .
+
+bbf:LatencyMetric
+    a met:metric ;
+    imo:associatedValueType quan:Quantity .
+
+bbf:JitterMetric
+    a met:metric ;
+    imo:associatedValueType quan:Quantity .
+
+bbf:PacketLossMetric
+    a met:metric ;
+    imo:associatedValueType quan:Quantity .
+
+bbf:HSIServiceSpecification
+    a rdfs:Resource .
+
+bbf:HSIServiceInstance
+    a rdfs:Resource .
+
+bbf:HSIServiceManager
+    a rdfs:Resource .
+
+# --- Protection expectation ---
+rt:HSICableProtectionExpectation
+    a icm:PropertyExpectation ;
+    rdfs:label "Automatic fiber protection and dynamic reroute expectation" ;
+    icm:target rt:ActiveTransportPathTarget ;
+    log:allOf (
+        rt:PhysicalLinkIntegrityCondition
+        rt:BackupRouteAvailabilityCondition
+    ) .
+
+rt:ActiveTransportPathTarget
+    a icm:Target ;
+    rdfs:member rt:ActiveFiberLinkInstance .
+
+# Logical design-time target used by the ICM expectation.
+rt:ActiveFiberLinkInstance
+    a rdfs:Resource ;
+    rdfs:label "Logical active transport-path target" .
+
+rt:PhysicalLinkIntegrityCondition
+    a icm:Condition ;
+    quan:atLeast (
+        rt:LinkOperationalStatusMetric
+        [ rdf:value "1"^^xsd:integer ; quan:unit "operationalStateUp"^^xsd:string ]
+    ) .
+
+rt:BackupRouteAvailabilityCondition
+    a icm:Condition ;
+    icm:target rt:AlternatePathTarget ;
+    icm:chooseFrom rt:AvailableBackupPaths .
+
+rt:AlternatePathTarget
+    a icm:Target .
+
+rt:AvailableBackupPaths
+    a icm:Target ;
+    set:intersection (
+        [ set:resourcesOfType ( pon:TransportPath ) ]
+        [ set:resourcesWithPropertyObject ( pon:operationalState pon:Up ) ]
+        [ set:resourcesWithPropertyObject ( pon:pathRole pon:SecondaryBackup ) ]
+    ) .
+
+rt:LinkOperationalStatusMetric
+    a met:metric ;
+    imo:associatedValueType quan:Quantity .
+
+#################################################################
+# SECTION 2 — RUNTIME EVIDENCE AND CONTEXT
+# Corresponds to Appendix A Stage 1:
+# Runtime Evidence and Context.
+#################################################################
+
+# --- Realized port and tag allocations ---
+rt:UNIPort_01_North
+    a pon:UNIPort ;
+    pon:inUse true ;
+    pon:operationalState pon:Up ;
+    pon:provisioningState pon:Ready .
+
+rt:SVLAN_1001
+    a pon:SVLANAllocation ;
+    pon:serviceType pon:HSIService ;
+    pon:vlanId "1001"^^xsd:integer .
+
+rt:CTAG_201
+    a pon:CTAGAllocation ;
+    pon:inUse true ;
+    pon:fromSVLAN rt:SVLAN_1001 ;
+    pon:vlanId "201"^^xsd:integer .
+
+# --- Realized service and topology ---
+bbf:HSIServiceInstance
+    a pon:HSIService ;
+    bbf:subscriberId "BBF_SUB_12345"^^xsd:string ;
+    pon:boundUNI rt:UNIPort_01_North ;
+    pon:hasActiveRoute rt:SecondaryPath_Fiber_02 .
+
+rt:PrimaryPath_Fiber_01
+    a pon:TransportPath ;
+    rdfs:label "Primary PON feeder route - Fiber Trench A" ;
+    pon:pathRole pon:PrimaryActive ;
+    pon:operationalState pon:Down ;
+    pon:signalLoss true .
+
+rt:SecondaryPath_Fiber_02
+    a pon:TransportPath ;
+    rdfs:label "Secondary redundant route - Fiber Ring B" ;
+    pon:pathRole pon:SecondaryBackup ;
+    pon:operationalState pon:Up ;
+    pon:signalLoss false ;
+    pon:availableBandwidth "1000"^^xsd:string .
+
+# --- Runtime event and observations: external semantics + book RuntimeEvidence ---
+rt:CableCutFaultEvent
+    a imo:Event,
+      arch:RuntimeEvidence ;
+    rdfs:label "Fiber optic cable cut detected (LOS/LOF)" ;
+    imo:severity "Critical"^^xsd:string ;
+    imo:faultType "LossOfSignal"^^xsd:string ;
+    arch:observedAt "2026-11-01T10:30:00Z"^^xsd:dateTime .
+
+rt:ObservedPrimaryLinkState
+    a met:Observation,
+      arch:RuntimeEvidence ;
+    rdfs:label "Observed primary path state after cable cut" ;
+    met:observedMetric rt:LinkOperationalStatusMetric ;
+    met:observedTarget rt:PrimaryPath_Fiber_01 ;
+    met:value [
+        rdf:value "0"^^xsd:integer ;
+        quan:unit "operationalStateUp"^^xsd:string
+    ] ;
+    t:inXSDDateTimeStamp "2026-11-01T10:30:00Z"^^xsd:dateTimeStamp ;
+    arch:observedAt "2026-11-01T10:30:00Z"^^xsd:dateTime .
+
+rt:ObservedSecondaryLinkState
+    a met:Observation,
+      arch:RuntimeEvidence ;
+    rdfs:label "Observed backup path state before reroute" ;
+    met:observedMetric rt:LinkOperationalStatusMetric ;
+    met:observedTarget rt:SecondaryPath_Fiber_02 ;
+    met:value [
+        rdf:value "1"^^xsd:integer ;
+        quan:unit "operationalStateUp"^^xsd:string
+    ] ;
+    t:inXSDDateTimeStamp "2026-11-01T10:30:01Z"^^xsd:dateTimeStamp ;
+    arch:observedAt "2026-11-01T10:30:01Z"^^xsd:dateTime .
+
+# --- TIO/ICM intent-management report remains an external runtime artifact ---
+rt:HSIIntentReport_CableCut
+    a imo:IntentReport,
+      arch:RuntimeEvidence ;
+    imo:forIntent bbf:HSIIntent ;
+    imo:handlingState imo:HandlingStateDegraded ;
+    imo:detectedEvent rt:CableCutFaultEvent ;
+    t:inXSDDateTimeStamp "2026-11-01T10:30:05Z"^^xsd:dateTimeStamp ;
+    arch:observedAt "2026-11-01T10:30:05Z"^^xsd:dateTime ;
+    icm:result [
+        a icm:IntentResult ;
+        icm:target bbf:HSIServiceTarget ;
+        icm:complianceStatus "NonCompliant"^^xsd:string ;
+        rdfs:comment "Primary path is down due to cable cut; the protection expectation requires use of an available backup path."
+    ] .
+
+# --- Book Runtime Context / ContextObject ---
+ctx:PONProtectionContext_001
+    a arch:ContextObject ;
+    rdfs:label "PON cable-cut protection runtime context" ;
+    arch:representsSituation bbf:HSIServiceInstance ;
+    arch:hasEvidence rt:CableCutFaultEvent,
+                     rt:ObservedPrimaryLinkState,
+                     rt:ObservedSecondaryLinkState,
+                     rt:HSIIntentReport_CableCut ;
+    arch:hasIntent bbf:HSIIntent .
+
+#################################################################
+# SECTION 3 — INFERENCE AND EVALUATION
+# Corresponds to Appendix A Stages 2 and 3:
+# Inference and Supporting Evidence;
+# Evaluation Context and Evaluation Result.
+#################################################################
+
+infer:PrimaryFiberFailure_001
+    a arch:InferenceResult ;
+    rdfs:label "Primary PON path failed and backup path is available" ;
+    arch:derivedFrom ctx:PONProtectionContext_001 ;
+    arch:hasFinding """
+        PrimaryPath_Fiber_01 is operationally down following the cable-cut event.
+        SecondaryPath_Fiber_02 is observed up and is eligible as a backup path.
+    """ .
+
+eval:PONProtectionEvaluationContext_001
+    a arch:EvaluationContext ;
+    rdfs:label "Evaluation context for PON protection response" ;
+    arch:evaluatesTarget bbf:HSIServiceInstance ;
+    arch:usesEvidence ctx:PONProtectionContext_001,
+                      infer:PrimaryFiberFailure_001 ;
+    arch:hasConstraint rt:PhysicalLinkIntegrityCondition,
+                       rt:BackupRouteAvailabilityCondition .
+
+eval:PONProtectionEvaluationResult_001
+    a arch:EvaluationResult ;
+    rdfs:label "PON protection evaluation result" ;
+    arch:resultOf eval:PONProtectionEvaluationContext_001 ;
+    arch:evaluationStatus "Violated" ;
+    arch:hasEvaluationBasis eval:PONProtectionEvaluationBasis_001 ;
+    arch:hasEvidence infer:PrimaryFiberFailure_001 ;
+    arch:hasFinding """
+        The active primary path no longer satisfies the link-integrity condition.
+        A compliant backup path is available. Remediation is required, but no
+        execution authority is implied by this Evaluation Result.
+    """ .
+
+#################################################################
+# SECTION 4 — CANDIDATE PLAN, ASSESSMENT, DECISION, AUTHORIZATION
+# Corresponds to Appendix A Stages 4 and 5.
+#################################################################
+
+plan:ProtectionReroute_001
+    a arch:CandidatePlan ;
+    rdfs:label "Reroute HSI service to SecondaryPath_Fiber_02" ;
+    rdfs:comment """
+        Candidate plan to switch the protected HSI service from the failed
+        primary PON path to the observed-available secondary transport path.
+    """ .
+
+eval:ProtectionRerouteAssessment_001
+    a arch:CandidatePlanAssessment ;
+    rdfs:label "Candidate assessment for PON protection reroute" ;
+    arch:resultOf eval:PONProtectionEvaluationContext_001 ;
+    arch:evaluatesCandidate plan:ProtectionReroute_001 ;
+    arch:hasEvidence rt:ObservedSecondaryLinkState,
+                     infer:PrimaryFiberFailure_001 ;
+    arch:evaluationStatus "Satisfied" ;
+    arch:hasTrustScore "0.98"^^xsd:decimal ;
+    arch:hasFinding """
+        The secondary path is observed operationally up and satisfies the
+        backup-route availability condition. The candidate is feasible for
+        autonomous protection switching under the declared context.
+    """ .
+
+dec:ProtectionRerouteDecision_001
+    a arch:DecisionResult ;
+    rdfs:label "Decision Result: select PON protection reroute" ;
+    arch:basedOnEvaluation eval:ProtectionRerouteAssessment_001 ;
+    arch:selectedCandidate plan:ProtectionReroute_001 ;
+    arch:hasDecisionStatus "selected" .
+
+auth:ProtectionRerouteAuthorization_001
+    a arch:Authorization ;
+    rdfs:label "Authorization for autonomous PON protection reroute" ;
+    arch:authorizesDecision dec:ProtectionRerouteDecision_001 ;
+    arch:authorizationStatus "granted" ;
+    arch:authorizedBy bbf:HSIServiceManager ;
+    arch:appliesTo bbf:HSIServiceInstance ;
+    arch:hasConstraint rt:BackupRouteAvailabilityCondition .
+
+#################################################################
+# SECTION 5 — EXECUTION CONTRACT, REALIZATION, OUTCOME, ASSURANCE
+# Corresponds to Appendix A Stages 6 and 7.
+#################################################################
+
+exec:ProtectionRerouteContract_001
+    a arch:ExecutionContract ;
+    rdfs:label "Execution Contract for PON protection reroute" ;
+    arch:realizesDecision dec:ProtectionRerouteDecision_001 ;
+    arch:authorizedBy auth:ProtectionRerouteAuthorization_001 ;
+    arch:requiresAction rt:RerouteAction_001 ;
+    arch:hasConstraint rt:BackupRouteAvailabilityCondition .
+
+# Historical route assertion: valid before the cable cut and invalidated by it.
+rt:PrimaryRouteAssertion_001
+    a rdf:Statement ;
+    rdf:subject bbf:HSIServiceInstance ;
+    rdf:predicate pon:hasActiveRoute ;
+    rdf:object rt:PrimaryPath_Fiber_01 ;
+    prov:wasInvalidatedBy rt:CableCutFaultEvent ;
+    t:inXSDDateTimeStamp "2026-11-01T10:30:00Z"^^xsd:dateTimeStamp .
+
+# Operational realization. It remains a PROV activity; the semantic
+# decision/authorization/execution artifacts remain separate.
+rt:RerouteAction_001
+    a prov:Activity ;
+    rdfs:label "Autonomous protection switch (reroute traffic)" ;
+    prov:wasAssociatedWith bbf:HSIServiceManager ;
+    prov:used rt:CableCutFaultEvent,
+              rt:ObservedSecondaryLinkState,
+              rt:SecondaryPath_Fiber_02 ;
+    prov:startedAtTime "2026-11-01T10:30:06Z"^^xsd:dateTimeStamp ;
+    prov:endedAtTime "2026-11-01T10:30:08Z"^^xsd:dateTimeStamp .
+
+# Post-reroute route assertion generated by the realized action.
+rt:RerouteAssertion_001
+    a rdf:Statement ;
+    rdf:subject bbf:HSIServiceInstance ;
+    rdf:predicate pon:hasActiveRoute ;
+    rdf:object rt:SecondaryPath_Fiber_02 ;
+    prov:wasGeneratedBy rt:RerouteAction_001 ;
+    rt:switchoverLatency "48ms"^^xsd:string ;
+    t:inXSDDateTimeStamp "2026-11-01T10:30:08Z"^^xsd:dateTimeStamp .
+
+# Post-execution observation used as Outcome Evidence.
+rt:ObservedSecondaryLinkStateAfterReroute
+    a met:Observation,
+      arch:RuntimeEvidence ;
+    rdfs:label "Observed secondary path state after reroute" ;
+    met:observedMetric rt:LinkOperationalStatusMetric ;
+    met:observedTarget rt:SecondaryPath_Fiber_02 ;
+    met:value [
+        rdf:value "1"^^xsd:integer ;
+        quan:unit "operationalStateUp"^^xsd:string
+    ] ;
+    t:inXSDDateTimeStamp "2026-11-01T10:30:09Z"^^xsd:dateTimeStamp ;
+    arch:observedAt "2026-11-01T10:30:09Z"^^xsd:dateTime .
+
+assure:ProtectionOutcomeEvidence_001
+    a arch:OutcomeEvidence ;
+    rdfs:label "Outcome Evidence for PON protection reroute" ;
+    arch:evidenceFor exec:ProtectionRerouteContract_001 ;
+    arch:hasEvidence rt:RerouteAssertion_001,
+                     rt:ObservedSecondaryLinkStateAfterReroute .
+
+assure:ProtectionAssuranceResult_001
+    a arch:AssuranceResult ;
+    rdfs:label "Assurance Result for PON protection reroute" ;
+    arch:assesses assure:ProtectionOutcomeEvidence_001 ;
+    arch:assuranceStatus "Achieved" ;
+    arch:hasFinding """
+        The protection reroute completed and the selected secondary path was
+        observed operationally up after execution. This Assurance Result is
+        scoped to the cable-protection expectation; it does not by itself
+        assert compliance with every HSI performance expectation.
+    """ .
+
+#################################################################
+# SECTION 6 — CROSS-CUTTING DECISIONTRACE
+# Mirrors Appendix A: DecisionTrace is a semantic chain of custody,
+# not another lifecycle stage.
+#################################################################
+
+trace:PONProtectionDecisionTrace_001
+    a arch:DecisionTrace ;
+    rdfs:label "DecisionTrace for PON cable-cut protection reroute" ;
+    arch:tracePurpose "Assured Outcome Profile" ;
+    arch:tracesArtifact ctx:PONProtectionContext_001,
+                        infer:PrimaryFiberFailure_001,
+                        eval:PONProtectionEvaluationContext_001,
+                        eval:PONProtectionEvaluationResult_001,
+                        plan:ProtectionReroute_001,
+                        eval:ProtectionRerouteAssessment_001,
+                        dec:ProtectionRerouteDecision_001,
+                        auth:ProtectionRerouteAuthorization_001,
+                        exec:ProtectionRerouteContract_001,
+                        exec:ProtectionExecutionRecord_001,
+                        assure:ProtectionOutcomeEvidence_001,
+                        assure:ProtectionAssuranceResult_001 ;
+    arch:ontologyVersion "AI-Native-AppendixA-Reference-1.8.2" ;
+    arch:knowledgeVersion "PON-Protection-Example-1.0" .
+
+#################################################################
+# READER-ORIENTED SUMMARY OF THE SEMANTIC FLOW
+#
+# TIO/ICM Intent + Expectations / Targets / Conditions
+#        |
+#        v
+# Runtime Evidence -> ContextObject -> InferenceResult
+#        |
+#        v
+# EvaluationContext -> EvaluationResult
+#        |
+#        v
+# CandidatePlan -> CandidatePlanAssessment
+#        |
+#        v
+# DecisionResult -> Authorization
+#        |
+#        v
+# ExecutionContract -> operational realization (PROV Activity)
+#        |
+#        v
+# OutcomeEvidence -> AssuranceResult
+#
+# DecisionTrace links the consequential book-defined boundary artifacts.
+#################################################################
+
+exec:ProtectionExecutionRecord_001 a arch:ExecutionRecord ;
+    arch:evidenceFor exec:ProtectionRerouteContract_001 ; arch:executionStatus "completed" .
+
+eval:PONProtectionEvaluationBasis_001 a arch:EvaluationBasis ;
+    arch:usesEvidence ctx:PONProtectionContext_001, infer:PrimaryFiberFailure_001 ;
+    arch:hasConstraint rt:PhysicalLinkIntegrityCondition .
