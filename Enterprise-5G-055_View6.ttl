@@ -21,6 +21,39 @@
 
 <https://example.org/ai-native/Enterprise-5G-055_View6> a owl:Ontology .
 
+# Asserted class hierarchy (Appendix A, sections A.5.2 and A.20).
+# The delegation-specific DecisionTrace follows Chapter 6 and Appendix A.10.
+arch:CognitiveArtifact a owl:Class .
+arch:EvaluationContext a owl:Class .
+arch:EvidenceArtifact a owl:Class .
+arch:InferenceResult a owl:Class .
+arch:LearningUpdate a owl:Class .
+arch:Prediction a owl:Class .
+arch:RuntimeEvidence a owl:Class .
+arch:SupportingEvidence a owl:Class .
+
+arch:EvidenceArtifact rdfs:subClassOf arch:CognitiveArtifact .
+arch:ContextObject rdfs:subClassOf arch:CognitiveArtifact .
+arch:InferenceResult rdfs:subClassOf arch:CognitiveArtifact .
+arch:EvaluationContext rdfs:subClassOf arch:CognitiveArtifact .
+arch:EvaluationResult rdfs:subClassOf arch:CognitiveArtifact .
+arch:CandidatePlan rdfs:subClassOf arch:CognitiveArtifact .
+arch:Prediction rdfs:subClassOf arch:CognitiveArtifact .
+arch:DecisionResult rdfs:subClassOf arch:CognitiveArtifact .
+arch:Authorization rdfs:subClassOf arch:CognitiveArtifact .
+arch:ExecutionContract rdfs:subClassOf arch:CognitiveArtifact .
+arch:AssuranceResult rdfs:subClassOf arch:CognitiveArtifact .
+arch:LearningEligibilityAssessment rdfs:subClassOf arch:CognitiveArtifact .
+arch:LearningUpdate rdfs:subClassOf arch:CognitiveArtifact .
+
+arch:RuntimeEvidence rdfs:subClassOf arch:EvidenceArtifact .
+arch:SupportingEvidence rdfs:subClassOf arch:EvidenceArtifact .
+arch:OutcomeEvidence rdfs:subClassOf arch:EvidenceArtifact .
+
+arch:CandidatePlanAssessment rdfs:subClassOf arch:EvaluationResult .
+
+agent:DelegationTrace rdfs:subClassOf arch:DecisionTrace .
+
 agent:DelegationTrace a owl:Class .
 agent:ScopedCollaborationBinding a owl:Class .
 agent:SemanticCapabilityAdvertisement a owl:Class .

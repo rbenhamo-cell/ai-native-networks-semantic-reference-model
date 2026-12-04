@@ -1,0 +1,572 @@
+@prefix arch:   <https://example.org/ai-native/architecture#> .
+@prefix ctx:    <https://example.org/ai-native/context#> .
+@prefix eval:   <https://example.org/ai-native/evaluation#> .
+@prefix dec:    <https://example.org/ai-native/decision#> .
+@prefix auth:   <https://example.org/ai-native/authorization#> .
+@prefix exec:   <https://example.org/ai-native/execution#> .
+@prefix assure: <https://example.org/ai-native/assurance#> .
+@prefix learn:  <https://example.org/ai-native/learning#> .
+@prefix psl:    <https://example.org/ai-native/process#> .
+@prefix agent:  <https://example.org/ai-native/agent#> .
+@prefix cdt:    <https://example.org/ai-native/cdt#> .
+@prefix svc:    <https://example.org/ai-native/service#> .
+@prefix intent: <https://example.org/ai-native/intent#> .
+@prefix policy: <https://example.org/ai-native/policy#> .
+@prefix plan:   <https://example.org/ai-native/plan#> .
+@prefix infer:  <https://example.org/ai-native/inference#> .
+@prefix trace:  <https://example.org/ai-native/trace#> .
+@prefix domain: <https://example.org/ai-native/domain#> .
+@prefix prov:   <http://www.w3.org/ns/prov#> .
+@prefix sosa:   <http://www.w3.org/ns/sosa/> .
+@prefix sh:     <http://www.w3.org/ns/shacl#> .
+@prefix owl:    <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:    <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:   <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
+@prefix rt: <http://broadband-forum.org/Intent/Runtime#> .
+
+<https://example.org/ai-native/appendix-a/industrial-control> a owl:Ontology ;
+    rdfs:label "Appendix A — Industrial-control recovery" .
+
+ctx:LatencyObservation_001 a sosa:Observation ;
+    arch:observedLatencyMs "31"^^xsd:decimal .
+ctx:PacketLossObservation_001 a sosa:Observation ;
+    arch:observedPacketLossPercent "0.18"^^xsd:decimal .
+ctx:TransportMaintenance_001 a arch:OperationalEvent .
+ctx:EdgeSaturationEvent_001 a arch:OperationalEvent .
+ctx:RANCongestionEvent_001 a arch:OperationalEvent .
+
+ctx:ControlServiceContext_001
+    a arch:ContextObject ;
+    arch:representsSituation svc:IndustrialControlService_001 ;
+    arch:hasIntent intent:LowLatencyContinuityIntent_001 ;
+    arch:governedBy policy:ControlServicePolicy_001 ;
+    arch:hasEvidence
+        ctx:LatencyObservation_001,
+        ctx:PacketLossObservation_001,
+        ctx:TransportMaintenance_001,
+        ctx:EdgeSaturationEvent_001,
+        ctx:RANCongestionEvent_001 ;
+    arch:derivedFrom
+        ctx:LatencyObservation_001,
+        ctx:PacketLossObservation_001,
+        ctx:TransportMaintenance_001,
+        ctx:EdgeSaturationEvent_001,
+        ctx:RANCongestionEvent_001 .
+
+infer:CrossDomainDegradation_001
+    a arch:InferenceResult ;
+    arch:derivedFrom ctx:ControlServiceContext_001 ;
+    arch:hasFinding "Combined RAN congestion, transport capacity reduction, and edge saturation contribute to end-to-end degradation." .
+
+eval:EvaluationContext_001
+    a arch:EvaluationContext ;
+    arch:evaluatesTarget svc:IndustrialControlService_001 ;
+    arch:usesEvidence ctx:ControlServiceContext_001,
+                      infer:CrossDomainDegradation_001 ;
+    arch:hasTarget intent:LatencyTarget_001,
+                      intent:PacketLossTarget_001 ;
+    arch:hasConstraint policy:NoInterruptionConstraint_001,
+                       policy:MaximumRiskConstraint_001 .
+
+eval:IndustrialControlEvaluationBasis_001
+    a arch:EvaluationBasis ;
+    arch:usesEvidence ctx:LatencyObservation_001,
+                      ctx:PacketLossObservation_001 ;
+    rdfs:comment """The latency Target requires end-to-end latency < 20 ms.
+The packet-loss Target requires packet loss < 0.1 percent.
+Both Targets apply. Exceeding either limit or equaling it violates that Target.
+Knowledge version: SKF-Reference-1.0. Ontology version: AICOG-Reference-1.0.""" .
+
+eval:EvaluationResult_001
+    a arch:EvaluationResult ;
+    arch:resultOf eval:EvaluationContext_001 ;
+    arch:hasEvaluationBasis eval:IndustrialControlEvaluationBasis_001 ;
+    arch:evaluationStatus "Violated" ;
+    arch:hasFinding "Observed end-to-end latency was 31 ms and packet loss was 0.18 percent." .
+
+cdt:IndustrialRecoverySession_001
+    a cdt:SimulationSession ;
+    rdfs:label "Industrial-control coordinated recovery simulation" .
+
+cdt:ComplementarySegmentComposition
+    rdfs:label "Composition of complementary domain contributions" .
+
+cdt:PointEstimateOnly
+    rdfs:label "Point estimate with no reported interval or error bound" .
+
+cdt:UncertaintyNotReported
+    rdfs:label "No quantitative uncertainty supplied for this contribution" .
+
+cdt:RANPrediction_001
+    a arch:Prediction, cdt:VersionedPredictiveContribution ;
+    rdfs:label "RAN contribution to the coordinated recovery prediction" ;
+    cdt:contributionRevision "RAN-001-r1" ;
+    cdt:sourceDomain domain:RAN_A ;
+    arch:predictsFor plan:CoordinatedRecovery_001 ;
+    cdt:candidatePlanRevision "CoordinatedRecovery-001-r1" ;
+    cdt:inSimulationSession cdt:IndustrialRecoverySession_001 ;
+    cdt:predictionHorizon "PT5M"^^xsd:duration ;
+    cdt:modelVersion "RAN-recovery-example-v1" ;
+    cdt:uncertaintyRepresentation cdt:UncertaintyNotReported .
+
+cdt:TransportPrediction_001
+    a arch:Prediction, cdt:VersionedPredictiveContribution ;
+    rdfs:label "Transport contribution to the coordinated recovery prediction" ;
+    cdt:contributionRevision "Transport-001-r1" ;
+    cdt:sourceDomain domain:Transport_A ;
+    arch:predictsFor plan:CoordinatedRecovery_001 ;
+    cdt:candidatePlanRevision "CoordinatedRecovery-001-r1" ;
+    cdt:inSimulationSession cdt:IndustrialRecoverySession_001 ;
+    cdt:predictionHorizon "PT5M"^^xsd:duration ;
+    cdt:modelVersion "Transport-recovery-example-v1" ;
+    cdt:uncertaintyRepresentation cdt:UncertaintyNotReported .
+
+cdt:EdgePrediction_001
+    a arch:Prediction, cdt:VersionedPredictiveContribution ;
+    rdfs:label "Edge contribution to the coordinated recovery prediction" ;
+    cdt:contributionRevision "Edge-001-r1" ;
+    cdt:sourceDomain domain:Edge_A ;
+    arch:predictsFor plan:CoordinatedRecovery_001 ;
+    cdt:candidatePlanRevision "CoordinatedRecovery-001-r1" ;
+    cdt:inSimulationSession cdt:IndustrialRecoverySession_001 ;
+    cdt:predictionHorizon "PT5M"^^xsd:duration ;
+    cdt:modelVersion "Edge-recovery-example-v1" ;
+    cdt:uncertaintyRepresentation cdt:UncertaintyNotReported .
+
+cdt:FederatedPrediction_001
+    a arch:Prediction ;
+    arch:predictsFor plan:CoordinatedRecovery_001 ;
+    cdt:candidatePlanRevision "CoordinatedRecovery-001-r1" ;
+    arch:predictedLatencyMs "16"^^xsd:decimal ;
+    arch:predictedPacketLossPercent "0.06"^^xsd:decimal ;
+    cdt:compositionMethod cdt:ComplementarySegmentComposition ;
+    cdt:inSimulationSession cdt:IndustrialRecoverySession_001 ;
+    cdt:hasBoundaryAssessment cdt:BoundarySync_RAN_Transport_001 ;
+    cdt:predictionHorizon "PT5M"^^xsd:duration ;
+    cdt:modelVersion "IndustrialRecoveryComposition-example-v1" ;
+    cdt:uncertaintyRepresentation cdt:PointEstimateOnly ;
+    arch:derivedFrom cdt:RANPrediction_001,
+                     cdt:TransportPrediction_001,
+                     cdt:EdgePrediction_001 .
+
+plan:CoordinatedRecovery_001
+    a arch:CandidatePlan .
+
+eval:CandidatePlanAssessment_004
+    a arch:CandidatePlanAssessment ;
+    arch:resultOf eval:EvaluationContext_001 ;
+    arch:evaluatesCandidate plan:CoordinatedRecovery_001 ;
+    arch:supportedByPrediction cdt:FederatedPrediction_001 ;
+    arch:evaluationStatus "Satisfied" ;
+    arch:hasEvaluationBasis eval:RecoveryCandidateBasis_001 ;
+    arch:hasRiskScore "0.20"^^xsd:decimal ;
+    arch:hasTrustScore "0.90"^^xsd:decimal ;
+    arch:hasFinding """The predicted service metrics satisfy the declared
+Targets and the illustrative risk score is within the 0.30 limit.
+Feasibility assumes domain checks establish session continuity.""" .
+
+eval:RecoveryCandidateBasis_001 a arch:EvaluationBasis ;
+    arch:usesEvidence cdt:FederatedPrediction_001 ;
+    arch:hasConstraint policy:MaximumRiskConstraint_001,
+                       policy:NoInterruptionConstraint_001 ;
+    rdfs:comment """For this candidate assessment, compare the predicted
+service measures with their Targets and require risk at or below 0.30.
+The favorable result assumes domain checks establish continuity.""" .
+
+agent:TransportAgent_001
+    a agent:DomainCognitiveAgent ;
+    agent:hasManifest agent:TransportManifest_001 .
+
+agent:TransportManifest_001
+    a agent:CognitiveAgentManifest ;
+    agent:declaresCapability agent:TransportReroutingCapability .
+
+agent:TransportCapabilityAdvertisement_001
+    a agent:SemanticCapabilityAdvertisement ;
+    agent:advertisedBy agent:TransportAgent_001 ;
+    agent:projectsManifest agent:TransportManifest_001 ;
+    agent:advertisesCapability agent:TransportReroutingCapability ;
+    agent:appliesTo svc:IndustrialControlService_001 ;
+    agent:semanticProfile agent:TransportFeasibilityProfile_v1 ;
+    agent:validFrom "2026-09-08T00:00:00Z"^^xsd:dateTime ;
+    agent:validUntil "2026-09-09T00:00:00Z"^^xsd:dateTime .
+
+agent:TransportFeasibilityProfile_v1
+    a agent:SemanticProfile ;
+    owl:versionInfo "1.0" .
+
+agent:TransportFeasibilityDelegation_001
+    a agent:Delegation ;
+    agent:parentIntent intent:LowLatencyContinuityIntent_001 ;
+    agent:delegatedTask agent:AssessTransportPathFeasibility ;
+    agent:accountableOwner agent:TransportAgent_001 ;
+    agent:screenedAgainstMandate agent:TransportAssessmentMandate_001 ;
+    agent:usesBinding agent:TransportAssessmentBinding_001 .
+
+agent:TransportAssessmentMandate_001
+    a agent:Mandate ;
+    agent:subjectAgent agent:TransportAgent_001 ;
+    agent:permittedTask agent:AssessTransportPathFeasibility .
+
+agent:TransportAssessmentBinding_001
+    a agent:ScopedCollaborationBinding ;
+    agent:participant agent:CoordinationAgent_001, agent:TransportAgent_001 ;
+    agent:permittedTask agent:AssessTransportPathFeasibility ;
+    agent:usesAdvertisement agent:TransportCapabilityAdvertisement_001 ;
+    agent:usesAgreement agent:TransportAssessmentSNA_001 .
+
+agent:TransportAssessmentSNA_001
+    a agent:SemanticNegotiationArtifact ;
+    agent:hasNegotiationContext agent:TransportNegotiationContext_001 .
+
+agent:TransportNegotiationContext_001
+    a agent:SemanticNegotiationContext ;
+    agent:appliesTo svc:IndustrialControlService_001 ;
+    agent:semanticProfile agent:TransportFeasibilityProfile_v1 .
+
+agent:TransportDelegationTrace_001
+    a agent:DelegationTrace ;
+    agent:tracesDelegation agent:TransportFeasibilityDelegation_001 ;
+    agent:partOfTrace trace:DecisionTrace_001 .
+
+dec:DecisionResult_001
+    a arch:DecisionResult ;
+    arch:basedOnEvaluation eval:CandidatePlanAssessment_004 ;
+    arch:selectedCandidate plan:CoordinatedRecovery_001 ;
+    arch:hasDecisionStatus "selected" .
+
+arch:ADEAssessment a owl:Class .
+
+dec:ADEAssessment_001
+    a arch:ADEAssessment ;
+    arch:assessesDecision dec:DecisionResult_001 ;
+    arch:adeOutcome "Eligible" .
+
+auth:RANAuthorization_001
+    a arch:Authorization ;
+    arch:authorizesDecision dec:DecisionResult_001 ;
+    arch:basedOnADEAssessment dec:ADEAssessment_001 ;
+    arch:authorizedBy auth:RANAuthorizingAuthority_001 ;
+    arch:authorizationStatus "granted" ;
+    arch:appliesTo svc:IndustrialControlService_001 ;
+    arch:authorizesAction exec:RANSteeringAction_001 ;
+    arch:hasConstraint policy:NoInterruptionConstraint_001 ;
+    arch:validFrom "2026-09-08T10:00:00Z"^^xsd:dateTime ;
+    arch:validUntil "2026-09-08T10:15:00Z"^^xsd:dateTime .
+
+auth:TransportAuthorization_001
+    a arch:Authorization ;
+    arch:authorizesDecision dec:DecisionResult_001 ;
+    arch:basedOnADEAssessment dec:ADEAssessment_001 ;
+    arch:authorizedBy auth:TransportAuthorizingAuthority_001 ;
+    arch:authorizationStatus "granted" ;
+    arch:appliesTo svc:IndustrialControlService_001 ;
+    arch:authorizesAction exec:TransportRerouteAction_001 ;
+    arch:hasConstraint policy:NoInterruptionConstraint_001 ;
+    arch:validFrom "2026-09-08T10:00:00Z"^^xsd:dateTime ;
+    arch:validUntil "2026-09-08T10:15:00Z"^^xsd:dateTime .
+
+auth:EdgeAuthorization_001
+    a arch:Authorization ;
+    arch:authorizesDecision dec:DecisionResult_001 ;
+    arch:basedOnADEAssessment dec:ADEAssessment_001 ;
+    arch:authorizedBy auth:EdgeAuthorizingAuthority_001 ;
+    arch:authorizationStatus "granted" ;
+    arch:appliesTo svc:IndustrialControlService_001 ;
+    arch:authorizesAction exec:EdgeMigrationAction_001 ;
+    arch:hasConstraint policy:NoInterruptionConstraint_001 ;
+    arch:validFrom "2026-09-08T10:00:00Z"^^xsd:dateTime ;
+    arch:validUntil "2026-09-08T10:15:00Z"^^xsd:dateTime .
+
+exec:ExecutionContract_001
+    a arch:ExecutionContract ;
+    arch:realizesDecision dec:DecisionResult_001 ;
+    arch:authorizedBy auth:RANAuthorization_001,
+                      auth:TransportAuthorization_001,
+                      auth:EdgeAuthorization_001 ;
+    arch:requiresAction exec:RANSteeringAction_001,
+                        exec:TransportRerouteAction_001,
+                        exec:EdgeMigrationAction_001 ;
+    arch:hasConstraint policy:NoInterruptionConstraint_001 .
+
+exec:ExecutionRepresentation_001 a arch:ExecutionRepresentation ;
+    arch:representsContract exec:ExecutionContract_001 ;
+    arch:requiresAction exec:RANSteeringAction_001,
+                        exec:TransportRerouteAction_001,
+                        exec:EdgeMigrationAction_001 .
+
+exec:OperationalRealization_001 a arch:OperationalRealization ;
+    arch:usesExecutionRepresentation exec:ExecutionRepresentation_001 .
+
+exec:ExecutionRecord_001
+    a arch:ExecutionRecord ;
+    arch:evidenceFor exec:ExecutionContract_001 ;
+    arch:recordsRealization exec:OperationalRealization_001 ;
+    arch:executionStatus "completed" .
+
+assure:IndustrialControlMeasurementProfile_v1
+    a arch:MeasurementProfile ;
+    rdfs:label "Industrial-control service measurement profile, version 1" ;
+    rdfs:comment """Use a five-minute observation window. Measure one-way
+delay from the industrial controller to the Edge application. Report the
+arithmetic mean in milliseconds over valid delivered probes. Report packet
+loss as 100 times the number of probes classified as lost divided by the
+number sent in the same window.""" .
+
+assure:OutcomeEvidence_001
+    a arch:OutcomeEvidence ;
+    arch:evidenceFor exec:ExecutionContract_001 ;
+    arch:appliesTo svc:IndustrialControlService_001 ;
+    arch:usesMeasurementProfile assure:IndustrialControlMeasurementProfile_v1 ;
+    arch:observationWindowStart "2026-09-08T10:05:00Z"^^xsd:dateTime ;
+    arch:observationWindowEnd   "2026-09-08T10:10:00Z"^^xsd:dateTime ;
+    arch:observedLatencyMs "16.8"^^xsd:decimal ;
+    arch:observedPacketLossPercent "0.07"^^xsd:decimal .
+
+assure:ContinuityObservation_001
+    a arch:OutcomeEvidence ;
+    arch:evidenceFor exec:ExecutionContract_001 ;
+    arch:appliesTo svc:IndustrialControlService_001 ;
+    arch:hasFinding """The session monitor observed the active control
+session continuously from the start of the first recovery action through
+the end of the post-change observation window. No interruption occurred.""" .
+
+assure:AssuranceResult_001
+    a arch:AssuranceResult ;
+    arch:assesses assure:OutcomeEvidence_001,
+                 assure:ContinuityObservation_001 ;
+    arch:assessesIntent intent:LowLatencyContinuityIntent_001 ;
+    arch:assuranceStatus "Achieved" .
+
+assure:PredictionValidation_001
+    a arch:PredictionValidation ;
+    arch:assessesPrediction cdt:FederatedPrediction_001 ;
+    arch:usesEvidence assure:OutcomeEvidence_001 ;
+    arch:usesMeasurementProfile assure:IndustrialControlMeasurementProfile_v1 ;
+    arch:absoluteErrorToleranceMs "1.0"^^xsd:decimal ;
+    arch:predictionErrorMs "0.8"^^xsd:decimal ;
+    arch:predictionValidationStatus "WithinTolerance" .
+
+learn:LearningPurpose_001
+    a arch:LearningPurpose ;
+    rdfs:label "Evaluate latency predictions for cross-domain recovery" ;
+    rdfs:comment """Use this industrial-control episode as an evaluation
+case for the cross-domain recovery model under the recorded
+Measurement Profile.""" .
+
+learn:LearningEligibility_001
+    a arch:LearningEligibilityAssessment ;
+    arch:hasLearningPurpose learn:LearningPurpose_001 ;
+    arch:usesEvidence assure:OutcomeEvidence_001,
+                      assure:PredictionValidation_001 ;
+    arch:basedOnAssurance assure:AssuranceResult_001 ;
+    arch:eligibilityStatus "Admitted" .
+
+learn:LearningUpdate_001
+    a arch:LearningUpdate ;
+    arch:supportedBy learn:LearningEligibility_001 ;
+    arch:hasLearningPurpose learn:LearningPurpose_001 ;
+    rdfs:label "Candidate addition to the recovery-model evaluation set" .
+
+trace:DecisionTrace_001
+    a arch:DecisionTrace ;
+    arch:tracePurpose "Assured Outcome Profile" ;
+    arch:tracesArtifact
+        ctx:ControlServiceContext_001,
+        infer:CrossDomainDegradation_001,
+        eval:EvaluationContext_001,
+        eval:EvaluationResult_001,
+        cdt:FederatedPrediction_001,
+        plan:CoordinatedRecovery_001,
+        eval:CandidatePlanAssessment_004,
+        dec:DecisionResult_001,
+        dec:ADEAssessment_001,
+        auth:RANAuthorization_001,
+        auth:TransportAuthorization_001,
+        auth:EdgeAuthorization_001,
+        exec:ExecutionContract_001,
+        exec:ExecutionRepresentation_001,
+        exec:OperationalRealization_001,
+        exec:ExecutionRecord_001,
+        assure:OutcomeEvidence_001,
+        assure:ContinuityObservation_001,
+        assure:AssuranceResult_001 ;
+    arch:ontologyVersion "AICOG-Reference-1.0" ;
+    arch:knowledgeVersion "SKF-Reference-1.0" .
+
+cdt:RANTransportCompositionProfile_v1
+    a cdt:BoundarySynchronizationProfile ;
+    rdfs:label "RAN–Transport boundary profile for the recovery example" ;
+    owl:versionInfo "1.0" ;
+    cdt:requiredSemanticCompatibility "Compatible" ;
+    cdt:maxTemporalSkewMs "150"^^xsd:decimal ;
+    cdt:maxStateAgeSeconds "3"^^xsd:decimal ;
+    rdfs:comment """The maximum skew and state age are inclusive limits
+assumed for this worked example. State age is the age of the older
+of the two boundary states at assessment time.""" .
+
+cdt:BoundarySync_RAN_Transport_001
+    a cdt:BoundarySynchronizationAssessment ;
+    cdt:usesBoundaryProfile cdt:RANTransportCompositionProfile_v1 ;
+    cdt:betweenDomains domain:RAN_A, domain:Transport_A ;
+    cdt:assessesContribution cdt:RANPrediction_001,
+                            cdt:TransportPrediction_001 ;
+    cdt:semanticCompatibility "Compatible" ;
+    cdt:temporalSkewMs "120"^^xsd:decimal ;
+    cdt:stateFreshnessSeconds "2"^^xsd:decimal ;
+    cdt:syncStatus "sufficiently-synchronized" .
+
+cdt:SemanticCompatibilityValue
+    a rdfs:Datatype ;
+    owl:equivalentClass [
+        a rdfs:Datatype ;
+        owl:oneOf (
+            "Compatible"^^xsd:string
+            "MappingRequired"^^xsd:string
+            "NegotiationRequired"^^xsd:string
+            "Incompatible"^^xsd:string
+        )
+    ] .
+
+cdt:semanticCompatibility
+    a owl:DatatypeProperty ;
+    rdfs:range cdt:SemanticCompatibilityValue ;
+    rdfs:comment "Semantic compatibility assessed for the stated scope." .
+
+cdt:requiredSemanticCompatibility
+    a owl:DatatypeProperty ;
+    rdfs:range cdt:SemanticCompatibilityValue ;
+    rdfs:comment "Semantic compatibility required by the boundary profile." .
+
+cdt:temporalSkewMs
+    a owl:DatatypeProperty ;
+    rdfs:range xsd:decimal ;
+    rdfs:comment "Observed temporal skew in milliseconds." .
+
+cdt:maxTemporalSkewMs
+    a owl:DatatypeProperty ;
+    rdfs:range xsd:decimal ;
+    rdfs:comment "Maximum temporal skew permitted by the profile, in milliseconds." .
+
+cdt:stateFreshnessSeconds
+    a owl:DatatypeProperty ;
+    rdfs:range xsd:decimal ;
+    rdfs:comment "Observed age of the older boundary state, in seconds." .
+
+cdt:maxStateAgeSeconds
+    a owl:DatatypeProperty ;
+    rdfs:range xsd:decimal ;
+    rdfs:comment "Maximum state age permitted by the profile, in seconds." .
+
+cdt:contributionRevision
+    a owl:DatatypeProperty ;
+    rdfs:range xsd:string .
+
+cdt:candidatePlanRevision
+    a owl:DatatypeProperty ;
+    rdfs:range xsd:string .
+
+cdt:modelVersion
+    a owl:DatatypeProperty ;
+    rdfs:range xsd:string .
+
+cdt:predictionHorizon
+    a owl:DatatypeProperty ;
+    rdfs:range xsd:duration .
+
+cdt:syncStatus
+    a owl:DatatypeProperty ;
+    rdfs:range xsd:string .
+
+arch:CognitiveArtifact a owl:Class .
+arch:EvidenceArtifact a owl:Class ; rdfs:subClassOf arch:CognitiveArtifact .
+arch:RuntimeEvidence a owl:Class ; rdfs:subClassOf arch:EvidenceArtifact .
+arch:SupportingEvidence a owl:Class ; rdfs:subClassOf arch:EvidenceArtifact .
+arch:OutcomeEvidence a owl:Class ; rdfs:subClassOf arch:EvidenceArtifact .
+arch:ContextObject a owl:Class ; rdfs:subClassOf arch:CognitiveArtifact .
+arch:InferenceResult a owl:Class ; rdfs:subClassOf arch:CognitiveArtifact .
+arch:EvaluationContext a owl:Class ; rdfs:subClassOf arch:CognitiveArtifact .
+arch:EvaluationResult a owl:Class ; rdfs:subClassOf arch:CognitiveArtifact .
+arch:CandidatePlanAssessment a owl:Class ; rdfs:subClassOf arch:EvaluationResult .
+arch:CandidatePlan a owl:Class ; rdfs:subClassOf arch:CognitiveArtifact .
+arch:Prediction a owl:Class ; rdfs:subClassOf arch:CognitiveArtifact .
+arch:DecisionResult a owl:Class ; rdfs:subClassOf arch:CognitiveArtifact .
+arch:ADEAssessment a owl:Class ; rdfs:subClassOf arch:CognitiveArtifact .
+arch:Authorization a owl:Class ; rdfs:subClassOf arch:CognitiveArtifact .
+arch:ExecutionContract a owl:Class ; rdfs:subClassOf arch:CognitiveArtifact .
+arch:ExecutionRepresentation a owl:Class ; rdfs:subClassOf arch:CognitiveArtifact .
+arch:OperationalRealization a owl:Class ; rdfs:subClassOf arch:CognitiveArtifact .
+arch:ExecutionRecord a owl:Class ; rdfs:subClassOf arch:CognitiveArtifact .
+arch:AssuranceResult a owl:Class ; rdfs:subClassOf arch:CognitiveArtifact .
+arch:PredictionValidation a owl:Class ; rdfs:subClassOf arch:CognitiveArtifact .
+arch:LearningEligibilityAssessment a owl:Class ; rdfs:subClassOf arch:CognitiveArtifact .
+arch:LearningUpdate a owl:Class ; rdfs:subClassOf arch:CognitiveArtifact .
+arch:DecisionTrace a owl:Class ; rdfs:subClassOf arch:CognitiveArtifact .
+
+arch:EvaluationBasis a owl:Class .
+arch:hasEvaluationBasis
+    a owl:ObjectProperty ;
+    rdfs:domain arch:EvaluationResult ;
+    rdfs:range arch:EvaluationBasis .
+
+arch:CandidatePlanAssessment
+    a owl:Class ;
+    rdfs:subClassOf arch:EvaluationResult ;
+    rdfs:label "Candidate Plan Assessment" ;
+    rdfs:comment """An Evaluation Result assessing a Candidate Plan
+under a declared Evaluation Context.""" .
+arch:EvaluationResult
+    rdfs:subClassOf [
+        a owl:Restriction ;
+        owl:onProperty arch:resultOf ;
+        owl:someValuesFrom arch:EvaluationContext
+    ] .
+
+arch:Authorization
+    rdfs:subClassOf [
+        a owl:Restriction ;
+        owl:onProperty arch:authorizesDecision ;
+        owl:someValuesFrom arch:DecisionResult
+    ] .
+
+arch:ExecutionContract
+    rdfs:subClassOf [
+        a owl:Restriction ;
+        owl:onProperty arch:realizesDecision ;
+        owl:someValuesFrom arch:DecisionResult
+    ] .
+
+arch:AssuranceResult
+    rdfs:subClassOf [
+        a owl:Restriction ;
+        owl:onProperty arch:assesses ;
+        owl:someValuesFrom arch:OutcomeEvidence
+    ] .
+
+agent:CognitiveAgent                   a owl:Class .
+agent:DomainCognitiveAgent             a owl:Class ;
+    rdfs:subClassOf agent:CognitiveAgent .
+agent:CognitiveAgentRole               a owl:Class .
+agent:CognitiveAgentManifest           a owl:Class .
+agent:Mandate                          a owl:Class .
+agent:SemanticCapabilityAdvertisement  a owl:Class .
+agent:SemanticProfile                  a owl:Class .
+agent:SemanticCompatibilityAssessment  a owl:Class .
+agent:SemanticNegotiationContext       a owl:Class .
+agent:SemanticNegotiationArtifact      a owl:Class .
+agent:ScopedCollaborationBinding       a owl:Class .
+agent:Delegation                       a owl:Class .
+agent:DelegationTrace                  a owl:Class ;
+    rdfs:subClassOf arch:DecisionTrace .
+
+agent:accountableOwner a owl:ObjectProperty ;
+    rdfs:domain agent:Delegation ;
+    rdfs:range agent:CognitiveAgent .
+
+cdt:VersionedPredictiveContribution a owl:Class ;
+    rdfs:subClassOf arch:Prediction .
+cdt:BoundarySynchronizationProfile a owl:Class .
+cdt:BoundarySynchronizationAssessment a owl:Class .
+cdt:SimulationSession a owl:Class .
+cdt:FusionConfiguration a owl:Class .

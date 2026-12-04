@@ -466,7 +466,6 @@ eval:ProtectionRerouteAssessment_001
     arch:hasEvidence rt:ObservedSecondaryLinkState,
                      infer:PrimaryFiberFailure_001 ;
     arch:evaluationStatus "Satisfied" ;
-    arch:hasTrustScore "0.98"^^xsd:decimal ;
     arch:hasFinding """
         The secondary path is observed operationally up and satisfies the
         backup-route availability condition. The candidate is feasible for
@@ -486,6 +485,9 @@ auth:ProtectionRerouteAuthorization_001
     arch:authorizesDecision dec:ProtectionRerouteDecision_001 ;
     arch:authorizationStatus "granted" ;
     arch:authorizedBy bbf:HSIServiceManager ;
+    arch:authorizesAction rt:RerouteAction_001 ;
+    arch:validFrom "2026-11-01T10:30:05Z"^^xsd:dateTime ;
+    arch:validUntil "2026-11-01T10:31:00Z"^^xsd:dateTime ;
     arch:appliesTo bbf:HSIServiceInstance ;
     arch:hasConstraint rt:BackupRouteAvailabilityCondition .
 
