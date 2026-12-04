@@ -1,0 +1,111 @@
+@prefix arch:   <https://example.org/ai-native/architecture#> .
+@prefix ctx:    <https://example.org/ai-native/context#> .
+@prefix eval:   <https://example.org/ai-native/evaluation#> .
+@prefix dec:    <https://example.org/ai-native/decision#> .
+@prefix auth:   <https://example.org/ai-native/authorization#> .
+@prefix exec:   <https://example.org/ai-native/execution#> .
+@prefix assure: <https://example.org/ai-native/assurance#> .
+@prefix learn:  <https://example.org/ai-native/learning#> .
+@prefix psl:    <https://example.org/ai-native/process#> .
+@prefix agent:  <https://example.org/ai-native/agent#> .
+@prefix cdt:    <https://example.org/ai-native/cdt#> .
+@prefix svc:    <https://example.org/ai-native/service#> .
+@prefix intent: <https://example.org/ai-native/intent#> .
+@prefix policy: <https://example.org/ai-native/policy#> .
+@prefix plan:   <https://example.org/ai-native/plan#> .
+@prefix infer:  <https://example.org/ai-native/inference#> .
+@prefix trace:  <https://example.org/ai-native/trace#> .
+@prefix domain: <https://example.org/ai-native/domain#> .
+@prefix prov:   <http://www.w3.org/ns/prov#> .
+@prefix sosa:   <http://www.w3.org/ns/sosa/> .
+@prefix sh:     <http://www.w3.org/ns/shacl#> .
+@prefix owl:    <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:    <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:   <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
+@prefix rt: <http://broadband-forum.org/Intent/Runtime#> .
+
+arch:CandidatePlanAssessmentShape
+    a sh:NodeShape ;
+    sh:targetNode eval:CandidatePlanAssessment_004 ;
+    sh:property [
+        sh:path arch:resultOf ; sh:minCount 1 ;
+        sh:class arch:EvaluationContext
+    ], [
+        sh:path arch:evaluatesCandidate ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:class arch:CandidatePlan
+    ], [
+        sh:path arch:supportedByPrediction ; sh:minCount 1 ;
+        sh:class arch:Prediction
+    ] ;
+    sh:or (
+        [ sh:property [ sh:path arch:evaluationStatus ;
+                        sh:minCount 1 ] ]
+        [ sh:property [ sh:path arch:hasFinding ;
+                        sh:minCount 1 ] ]
+    ) ;
+    sh:sparql [
+        sh:message "Prediction must concern the assessed candidate." ;
+        sh:select """
+PREFIX arch: <https://example.org/ai-native/architecture#>
+SELECT $this WHERE {
+    $this arch:evaluatesCandidate ?candidate ;
+          arch:supportedByPrediction ?prediction .
+    FILTER NOT EXISTS {
+        ?prediction arch:predictsFor ?candidate .
+    }
+}"""
+    ] .
+
+arch:CandidateDecisionConsistencyShape
+    a sh:NodeShape ;
+    sh:targetClass arch:DecisionResult ;
+    sh:sparql [
+        sh:message "Selected candidate must match its assessment." ;
+        sh:select """
+PREFIX arch: <https://example.org/ai-native/architecture#>
+SELECT $this WHERE {
+    $this arch:basedOnEvaluation ?assessment .
+    ?assessment arch:evaluatesCandidate ?candidate .
+    FILTER NOT EXISTS {
+        $this arch:selectedCandidate ?candidate .
+    }
+}"""
+    ] .
+
+arch:ReferenceNumericShape
+    a sh:NodeShape ;
+    sh:targetSubjectsOf arch:hasConfidence,
+        arch:observedPacketLossPercent,
+        arch:predictedPacketLossPercent,
+        arch:observedLatencyMs, arch:predictedLatencyMs ;
+    sh:property [
+        sh:path arch:hasConfidence ; sh:datatype xsd:decimal ;
+        sh:minInclusive 0.0 ; sh:maxInclusive 1.0
+    ], [
+        sh:path arch:observedPacketLossPercent ;
+        sh:datatype xsd:decimal ;
+        sh:minInclusive 0.0 ; sh:maxInclusive 100.0
+    ], [
+        sh:path arch:predictedPacketLossPercent ;
+        sh:datatype xsd:decimal ;
+        sh:minInclusive 0.0 ; sh:maxInclusive 100.0
+    ], [
+        sh:path arch:observedLatencyMs ;
+        sh:datatype xsd:decimal ; sh:minInclusive 0.0
+    ], [
+        sh:path arch:predictedLatencyMs ;
+        sh:datatype xsd:decimal ; sh:minInclusive 0.0
+    ] .
+
+arch:ReferenceCandidateScoreShape
+    a sh:NodeShape ;
+    sh:targetNode eval:CandidatePlanAssessment_004 ;
+    sh:property [
+        sh:path arch:hasRiskScore ; sh:datatype xsd:decimal ;
+        sh:minInclusive 0.0 ; sh:maxInclusive 1.0
+    ], [
+        sh:path arch:hasTrustScore ; sh:datatype xsd:decimal ;
+        sh:minInclusive 0.0 ; sh:maxInclusive 1.0
+    ] .
